@@ -95,9 +95,10 @@ function insCard(){
  if(insI==null)insI=diff('2026-01-01',now())%INS.length;const x=INS[insI];
  return`<section class="ic">${img('art:'+x[0])}<div><span class="m">Ideia do dia</span><h2>${x[1]}</h2><p>${x[2]}</p><div class="row sp">${insB(insI,'lk')}<button class="ib" data-a="insN" aria-label="Outra ideia">${ic('chevron-right')}</button></div></div></section>`;
 }
-const insRow=()=>`<h2 style="margin-bottom:10px">Ideias para se inspirar</h2><div class="ir">${INS.map((x,i)=>`<article>${img('art:'+x[0])}<h3>${x[1]}</h3><p class="m">${x[2]}</p>${insB(i,'lk')}</article>`).join('')}</div>`;
+let insP=0;
+const insRow=()=>`<div class="row sp" style="margin-bottom:12px"><h2>Ideias para se inspirar</h2><button class="lk" data-a="insM">${ic('rotate-ccw')}Ver outras</button></div><div class="ir">${INS.map((x,i)=>Math.floor(i/4)!==insP?'':`<article>${img('art:'+x[0])}<h3>${x[1]}</h3><p class="m">${x[2]}</p>${insB(i,'lk')}</article>`).join('')}</div>`;
 const VA={
-wbK(v){wbK=v;render()},insN(){insI=(insI+1)%INS.length;render()},
+wbK(v){wbK=v;render()},insM(){insP=(insP+1)%Math.ceil(INS.length/4);render()},insN(){insI=(insI+1)%INS.length;render()},
 insAdd(v){const x=INS[v],h=newHabit(PRE[x[0]][x[3]],x[0]);S.main.areas.find(a=>a.id===x[0]).on=true;S.main.habits.push(h);save();render();toast('Ritual adicionado',()=>{S.main.habits=S.main.habits.filter(y=>y.id!==h.id);save();render()})}};
 function demoMore(){
  const t=now(),m=S.main,L=[[.55,'mood'],[.45,'energy'],[.5,'skin'],[.35,'sleep']];let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -113,3 +114,11 @@ function demoMore(){
  S.p.tarefas.items.push(newTask('Renovar a carteirinha da biblioteca',{due:add(t,8)}),newTask('Conta de luz',{due:add(t,6),bill:true,rec:'monthly'}),newTask('Escolher a foto do mês para o mural'),newTask('Separar roupas para doar',{area:'casa'}),newTask('Trocar o filtro da água',{done:add(t,-1),due:add(t,-1)}),newTask('Agendar a revisão do carro',{done:add(t,-2)}));
  S.p.agenda.items.push({id:uid(),title:'Aniversário da Lia',date:add(t,11),all:true,a:'',b:'',area:'social',rec:'yearly',rem:'',note:'',skip:[],ext:null},{id:uid(),title:'Clube de leitura',date:add(t,-20),all:false,a:'19:00',b:'20:30',area:'foco',rec:'biweekly',rem:'60',note:'',skip:[],ext:null},{id:uid(),title:'Café e planejamento',date:add(t,-29),all:false,a:'10:30',b:'11:15',area:'mente',rec:'weekly',rem:'',note:'',skip:[],ext:null});
 }
+
+/* ---------- Sem palavra sozinha na ultima linha ---------- */
+function juntar(raiz){
+ if(raiz.nodeType===1&&raiz.closest('svg,.cvI,textarea,select,script,style'))return;
+ const w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT),l=[];if(raiz.nodeType===3)l.push(raiz);while(w.nextNode())l.push(w.currentNode);
+ for(const n of l){const t=n.nodeValue;if(t.length<9)continue;const m=t.match(/^([\s\S]*\S) (\S+)(\s*)$/);if(!m||!/ /.test(m[1])||n.parentElement?.closest('svg,.cvI,textarea,select,script,style'))continue;const a=m[1].slice(m[1].lastIndexOf(' ')+1);const q=n.parentElement?.closest('.nm')?0:n.parentElement?.closest('.ti')?14:22;if((a+' '+m[2]).length<=q)n.nodeValue=m[1]+'\u00a0'+m[2].replace(/-(?=\S)/g,'-\u2060')+m[3]}
+}
+new MutationObserver(l=>{for(const m of l){if(m.target.namespaceURI==='http://www.w3.org/2000/svg')continue;m.addedNodes.forEach(n=>(n.nodeType===1||n.nodeType===3)&&n.isConnected&&juntar(n))}}).observe(document.body,{childList:true,subtree:true});

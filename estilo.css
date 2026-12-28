@@ -240,3 +240,10 @@ h1{font-family:"Gilda Display",Lora,Georgia,serif}:root[data-tit=sans] h1{font-f
 .fc0{display:grid;gap:4px;width:100%;text-align:left;border-radius:20px;padding:16px 18px;background:var(--card);border:1px solid var(--line)}.fc0 .t{font-size:32px;font-weight:400;color:var(--act)}.fc0 .fbar{height:12px;margin:8px 0 4px}.fc0 .row svg{color:var(--mut)}
 @media(max-width:860px){.cmg{grid-template-columns:minmax(0,1fr)}.cmo{margin-inline:-8px}.cmc h2{font-size:25px}.cmc{min-height:132px}.mts{grid-template-columns:minmax(0,1fr)}}
 .cyr>h2,.cyr>p{transition:opacity .4s}.pl0>h2,.pl0>p{opacity:.25}
+/* Sem rolagem lateral: tudo quebra linha dentro da tela */
+html{overflow-x:hidden;overflow-x:clip}body{overflow-x:hidden;overflow-x:clip;text-wrap:pretty}.scroll{overflow:visible;flex-wrap:wrap}.scroll>*{flex:0 1 auto;max-width:100%}.chip{white-space:normal;text-align:left;line-height:1.25}
+.bk .yr,.bk .su,.none p,.cyr>p,button{text-wrap:balance}
+.tabs{overflow:visible;margin-right:0}.ir{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;margin-right:0;padding:0}
+@media(max-width:1240px){.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:2px}.tabs button{flex-direction:column;justify-content:center;gap:4px;padding:8px 2px;min-height:62px;font-size:14px}}
+@media(max-width:860px){.tabs{grid-template-columns:repeat(4,minmax(0,1fr));border:0;gap:6px}.tabs button{border:1px solid var(--line);border-radius:16px;margin:0;font-size:13px}.tabs [aria-pressed=true]{background:var(--tint);border-color:var(--act)}.ir{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}}
+.bk .ti{font-size:7cqw;line-height:1.16;overflow-wrap:break-word}.lisa .ti{font-size:7.6cqw}.bk .pl{padding-inline:3cqw}.floral.has .ti{font-size:5.9cqw}
