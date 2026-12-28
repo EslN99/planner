@@ -2,7 +2,7 @@
 'use strict';
 const FL=[[1,'Escape'],[2,'Leve'],[3,'Moderado'],[4,'Intenso']],SY=[['colica','Cólica'],['cabeca','Dor de cabeça'],['inchaco','Inchaço'],['seios','Seios sensíveis'],['acne','Acne'],['cansaco','Cansaço'],['insonia','Insônia'],['ansiedade','Ansiedade'],['irritacao','Irritação'],['fome','Mais fome'],['costas','Dor nas costas'],['nausea','Náusea']],MU=[['seco','Seco'],['pegajoso','Pegajoso'],['cremoso','Cremoso'],['clara','Clara de ovo']];
 const GO=[['acompanhar','Acompanhar meu ciclo'],['engravidar','Tentando engravidar'],['hormonal','Uso contraceptivo hormonal']];
-const FA={men:['Menstruação','#E6AFB2','Dias de sangramento. Calor local e movimento leve podem aliviar a cólica.'],fol:['Fase folicular','#F4DDCB','O corpo se prepara para ovular.'],fer:['Janela fértil','#B8D6CB','Estimativa dos dias com maior chance de engravidar.'],lut:['Fase lútea','#D8CFE8','Vai da ovulação até a próxima menstruação. Sinais de TPM podem surgir aqui.'],res:['Entre menstruações','#EADFD7','Com contraceptivo hormonal, o app não estima ovulação.']};
+const FA={men:['Menstruação','#8A6C65','Dias de sangramento. Calor local e movimento leve podem aliviar a cólica.'],fol:['Fase folicular','#E8DBD3','O corpo se prepara para ovular.'],fer:['Janela fértil','#B29389','Estimativa dos dias com maior chance de engravidar.'],lut:['Fase lútea','#D5BCAF','Vai da ovulação até a próxima menstruação. Sinais de TPM podem surgir aqui.'],res:['Entre menstruações','#E8DBD3','Com contraceptivo hormonal, o app não estima ovulação.']};
 const CY=()=>P().cy,flw=y=>y.flow||(y.cycle?3:0);
 function cyc(){
  const ds=Object.keys(S.m).sort().flatMap(m=>Object.keys(S.m[m].days).sort()).filter(k=>flw(DY(k))>=2),ps=[];
