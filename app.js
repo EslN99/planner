@@ -71,7 +71,8 @@ const IC={
 'frame':'<line x1="22" x2="2" y1="6" y2="6"/><line x1="22" x2="2" y1="18" y2="18"/><line x1="6" x2="6" y1="2" y2="22"/><line x1="18" x2="18" y1="2" y2="22"/>',
 'palette':'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
 'play':'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
-'pause':'<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>'};
+'pause':'<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+'share-2':'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>'};
 const $=s=>document.querySelector(s),root=document.documentElement;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
@@ -221,12 +222,10 @@ function book(o={}){
  const pt=t==='claro'?mix(p.s,'#FFFFFF',.55):t==='medio'?mix(p.a,'#FFFDFA',.62):mix(p.d,p.a,.3);
  const bg={lisa:'none',listras:`repeating-linear-gradient(90deg,${pt} 0 4.2cqw,transparent 4.2cqw 8.4cqw)`,poa:`radial-gradient(circle,${pt} 1.5cqw,transparent 1.65cqw) 0 0/12cqw 12cqw,radial-gradient(circle,${pt} 1.5cqw,transparent 1.65cqw) 6cqw 6cqw/12cqw 12cqw`,floral:`url("${floral(t==='claro'?mix(p.a,p.s,.25):t==='medio'?mix(p.a,'#FFFDFA',.6):mix(p.d,p.a,.62)).replace(/'/g,'%27')}") 0 0/38cqw`}[f.cStyle];
  const it=f.cPhoto&&photos().find(i=>i.id===f.cPhotoId)||f.cPhoto&&photos()[0];
- const name=f.name||'você';
- return`<span class="bk ${f.cStyle} ${it?'has':''}" style="--cb:${cb};--ci:${ci};--cl:${p.d};--ac:${p.a}"><span class="rb"></span><span class="pt" style="background:${bg.replace(/"/g,'&quot;')}"></span>${f.cStyle==='lisa'?'<span class="el"></span>':''}<span class="sp0"></span><span class="fr"></span><span class="in"><span class="pl"><span class="yr">${esc(f.year||yearLabel())}</span><span class="ti">${esc(f.cTitle||'Meu Diário')}</span><span class="su">${f.cSub?esc(f.cSub)+'<br>':''}Edição de</span><span class="nm ${name.length>11?'lg':''}">${esc(name)}</span></span>${it?`<img class="ph" data-s="${esc(it.s)}" src="${src(it.s)}" alt="">`:''}</span></span>`;
+ return`<span class="bk ${f.cStyle} ${it?'has':''}" style="--cb:${cb};--ci:${ci};--cl:${p.d};--ac:${p.a}"><span class="rb"></span><span class="pt" style="background:${bg.replace(/"/g,'&quot;')}"></span>${f.cStyle==='lisa'?'<span class="el"></span>':''}<span class="sp0"></span><span class="fr"></span><span class="in"><span class="pl"><span class="ti">${esc(f.cTitle||'Meu Diário')}</span>${f.cSub?`<span class="su">${esc(f.cSub)}</span>`:''}${f.name?`<span class="nm ${f.name.length>11?'lg':''}">${esc(f.name)}</span>`:''}</span>${it?`<img class="ph" data-s="${esc(it.s)}" src="${src(it.s)}" alt="">`:''}</span></span>`;
 }
 const photos=()=>S.main.boards.flatMap(b=>b.items);
 const season=()=>S.main.seasons.find(s=>s.start<=now()&&add(s.start,s.days)>now());
-const yearLabel=()=>season()?.title||String(new Date().getFullYear());
 let onKey=null;
 function cover(){
  const c=$('#cover');if(onKey)removeEventListener('keydown',onKey,true);
@@ -268,6 +267,7 @@ hoje(){
  const strip=c=>b?.cv?`<button class="cvP ${c}" data-a="go" data-v="mural" aria-label="Abrir o mural">${cvView(b,false)}</button>`:b?`<button class="strip ${c}" data-a="go" data-v="mural" aria-label="Abrir o mural">${b.items.slice(0,4).map(i=>img(i.s,i.c)).join('')}</button>`:'';
  const p=st.rest?1:st.p,sub=st.rest?'Dia de pausa conta como cuidado':y.mode==='leve'?'Só o essencial hoje':st.t&&st.d===st.t?'Tudo feito, com carinho':st.p>.5?'Pequenos rituais somam':'Seu dia, no seu ritmo';
  return`<div class="silk">${SILK}</div><header class="hello"><button class="mini" data-a="cover" aria-label="Ver capa" title="Ver capa">${book()}</button><div class="tx"><h1>Bem-vinda, <span class="nm">${esc(P().name)}</span></h1><p class="m">${esc(fmt(day,{weekday:'long',day:'numeric',month:'long'}))}. ${sub}.</p></div><div class="ring" role="img" aria-label="${st.d} de ${st.t} rituais"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle id="rg" data-p="${p}" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="${289*(1-lastPct)}" ${p||lastPct?'':'style="stroke:none"'}/></svg><div>${st.rest?ic('leaf'):`<b>${st.d} de ${st.t}</b><span>rituais</span>`}</div></div></header>
+ ${tabH()}
  <div class="week"><button class="ib" data-a="day" data-v="${add(day,-7)}" aria-label="Semana anterior">${ic('chevron-left')}</button>${[0,1,2,3,4,5,6].map(i=>{const k=add(m,i),s=dayStat(k);return`<button class="dd" data-a="day" data-v="${k}" aria-pressed="${k===day}" ${k>td?'disabled':''} aria-label="${esc(fmt(k,{weekday:'long',day:'numeric',month:'long'}))}"><span>${WD[dt(k).getDay()]}</span><b>${dt(k).getDate()}</b><i style="--p:${s.rest?100:Math.round(s.p*100)}%"></i></button>`}).join('')}<button class="ib" data-a="day" data-v="${add(day,7)>td?td:add(day,7)}" ${day===td?'disabled':''} aria-label="Próxima semana">${ic('chevron-right')}</button></div>
  ${b?`<div class="only">${strip('')}</div>`:''}${cycCard()?`<div class="only ccm">${cycCard()}</div>`:''}${finCard()?`<div class="only ccm">${finCard()}</div>`:''}${day===td?planCard():''}
  <div class="cols"><section><div class="row wrap sp gap"><div class="seg">${pr('group','time',P().group!=='area','Momento','')}${pr('group','area',P().group==='area','Área','')}</div><div class="scroll">${[['todos','Todos'],['pend','Pendentes'],['anc','Âncoras']].map(([k,n])=>pr('filter',k,filter===k,n)).join('')}</div></div>
@@ -361,8 +361,8 @@ function lighter(h){
 
 function render(){
  if(!ready)return;theme();$('#v').dataset.view=view;$('#v').classList.toggle('in',fresh);fresh=false;const pid=popId;const a=document.activeElement,id=a?.id,fa=a?.dataset?.a,fv=a?.dataset?.v,fn=a?.dataset?.n,inV=$('#v').contains(a);
- const pl=mods().length>0,nv=[['hoje','Hoje','sun'],...(pl?[['planner','Planner','calendar-days']]:[]),...(mOn('financas')?[['financas','Finanças','wallet','d']]:[]),['mural','Mural','images',pl?'d':''],0,...(pl?[['mural','Mural','images','mo']]:[]),['progresso','Progresso','chart-no-axes-column'],...(P().cyOn?[['ciclo','Ciclo','droplet','d']]:[]),['rituais','Rituais','list-checks','d'],['reflexao','Reflexão','notebook-pen','d'],['ajustes','Ajustes','sliders-horizontal',pl?'d':'']];
- $('#nav').innerHTML=`<div class="t d">Meu Diário</div>`+nv.map(x=>x?`<button class="${x[3]||''}" data-a="go" data-v="${x[0]}" ${view===x[0]?'aria-current="page"':''}>${ic(x[2])}${x[1]}</button>`:`<button class="ai" data-a="ai" aria-label="Registrar com IA">${ic('sparkles')}<span>Registrar com IA</span></button>`).join('')+thB('d end')+`<button class="d" data-a="cover">${ic('book')}Ver capa</button>`;
+ const pl=mods().length>0,nv=[['hoje','Hoje','sun'],['resumo','Resumo','share-2','d'],...(pl?[['planner','Planner','calendar-days']]:[]),...(mOn('financas')?[['financas','Finanças','wallet','d']]:[]),['mural','Mural','images',pl?'d':''],0,...(pl?[['mural','Mural','images','mo']]:[]),['progresso','Progresso','chart-no-axes-column'],...(P().cyOn?[['ciclo','Ciclo','droplet','d']]:[]),['rituais','Rituais','list-checks','d'],['reflexao','Reflexão','notebook-pen','d'],['ajustes','Ajustes','sliders-horizontal',pl?'d':'']];
+ $('#nav').innerHTML=`<div class="t d">Meu Diário</div>`+nv.map(x=>x?`<button class="${x[3]||''}" data-a="go" data-v="${x[0]}" ${view===x[0]||x[0]==='hoje'&&view==='resumo'&&innerWidth<861?'aria-current="page"':''}>${ic(x[2])}${x[1]}</button>`:`<button class="ai" data-a="ai" aria-label="Registrar com IA">${ic('sparkles')}<span>Registrar com IA</span></button>`).join('')+thB('d end')+`<button class="d" data-a="cover">${ic('book')}Ver capa</button>`;
  fabR(false);
  $('#v').innerHTML=(demo?`<div class="demo"><span>Você está vendo dados de exemplo.</span><button class="lk" data-a="leaveDemo">${bak?'Voltar ao meu':'Criar o meu'}</button></div>`:'')+`<div class="qk">${thB('ib')}<button class="ib" data-a="go" data-v="ajustes" aria-label="Ajustes">${ic('sliders-horizontal')}</button></div>`+V[view]();
  popId='';alive(pid);const g=$('#rg');if(g){lastPct=+g.dataset.p;requestAnimationFrame(()=>requestAnimationFrame(()=>g.setAttribute('stroke-dashoffset',289*(1-lastPct))))}
@@ -524,8 +524,8 @@ wipe(){if(demo)return A.leaveDemo();sure('Apagar tudo?','Rituais, histórico, no
  Object.values(pend).forEach(clearTimeout);const ks=['main',...PARTS,...Object.keys(S.m)];photos().forEach(i=>drop(i.s));let ok=true;if(db&&user)for(const k of ks)await db.doc(`data/users/${user}/${k}`).delete().catch(()=>ok=false);
  try{localStorage.removeItem(LS);localStorage.removeItem('md:capa')}catch{}ready=false;S=newS();ob=null;view='hoje';onboard();toast(ok?'Tudo apagado':'Parte ficou na nuvem. Tente de novo.')})}
 };
-V.planner=V_planner;V.ciclo=V_ciclo;V.financas=V_fin;
-Object.assign(A,PA,VA,CYA,CA,FAA,MOA);
+V.planner=V_planner;V.ciclo=V_ciclo;V.financas=V_fin;V.resumo=V_resumo;
+Object.assign(A,PA,VA,CYA,CA,FAA,MOA,RSA);
 const pv=()=>{const e=$('#pv');if(e)e.innerHTML=book(ob?{cPhoto:false}:{})};
 const I={
 none(){},plT(v,e){revw.plan[v].title=e.value},
