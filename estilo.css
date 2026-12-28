@@ -255,3 +255,7 @@ html{overflow-x:hidden;overflow-x:clip}body{overflow-x:hidden;overflow-x:clip;te
 html{touch-action:manipulation}#app{padding-top:env(safe-area-inset-top,0px)}#ced{padding-top:env(safe-area-inset-top,0px)}
 @media(max-width:860px){.rsg{grid-template-columns:minmax(0,1fr);gap:34px}#rsc{width:min(78%,300px)}#rsc.post{width:min(90%,340px)}}
 .cs0 span,.cs0 b{white-space:nowrap}
+/* Crescer: fases, Google Agenda e retrospectiva */
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none;margin-right:2px;box-shadow:0 0 0 1px #0001}.fa .bar i{min-width:0}.gb{display:flex;align-items:center;gap:4px;margin:-6px 0 14px}.rst{margin-top:22px}a.btn{text-decoration:none}
+.rb0{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px;height:170px}.rb0.mes{gap:3px}.rb0>div{display:grid;grid-template-rows:minmax(0,1fr) 22px;min-width:0;text-align:center}.rb0 u{display:flex;align-items:flex-end;background:var(--tint);border-radius:10px;overflow:hidden;text-decoration:none}.rb0.mes u{border-radius:4px}.rb0 i{display:block;width:100%;background:var(--ac);border-radius:inherit}.rb0 i.rs{opacity:.35}.rb0 span{font-size:13px;color:var(--mut);padding-top:5px;white-space:nowrap}
+.rsg .n3{grid-template-columns:1fr 1.4fr 1fr;gap:12px}.rsg .n3 b{white-space:nowrap;font-size:clamp(24px,6.8vw,44px)}.fa b{white-space:nowrap}.al.fa{grid-template-columns:minmax(0,1fr) auto}

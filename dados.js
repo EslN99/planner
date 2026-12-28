@@ -1,4 +1,5 @@
 // Dados fixos: paletas, areas, rituais prontos e ilustracoes.
+const APP='Meu Diário'; // nome do app. Trocar aqui muda menu, capa e assinatura
 const PAL=[
 {id:'rose',n:'Rosé Quartzo',a:'#C98A8B',s:'#F6ECEC',d:'#5E2A33'},
 {id:'matcha',n:'Matcha & Sálvia',a:'#7E9680',s:'#EDF2ED',d:'#3B4A3D'},

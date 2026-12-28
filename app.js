@@ -72,7 +72,10 @@ const IC={
 'palette':'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
 'play':'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
 'pause':'<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
-'share-2':'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>'};
+'share-2':'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>',
+'calendar-sync':'<path d="M11 10v4h4"/><path d="m11 14 1.535-1.605a5 5 0 0 1 8 1.5"/><path d="M16 2v3"/><path d="m21 18-1.535 1.605a5 5 0 0 1-8-1.5"/><path d="M21 22v-4h-4"/><path d="M21 8.517V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.517"/><path d="M3 9h4"/><path d="M8 2v3"/>',
+'refresh-cw':'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+'external-link':'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'};
 const $=s=>document.querySelector(s),root=document.documentElement;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
@@ -107,6 +110,7 @@ const DY=k=>S.m[k.slice(0,7)]?.days[k]||{};
 let db=null,user='',assets=null,downloads=null,sample=null,dict=null,answered=false,cloud=false;const pend={},busy={};
 const local=()=>{if(demo||!ready)return;try{localStorage.setItem(LS,JSON.stringify({...S,user}))}catch{}};
 function save(part='main'){
+ phReset();
  if(demo)return;S.at[part]=Date.now();local();
  clearTimeout(pend[part]);pend[part]=setTimeout(()=>push(part),700);
 }
@@ -169,13 +173,13 @@ const drop=s=>{if(demo)return;if(s.startsWith('a:'))assets?.delete(s.slice(2)).c
 
 /* Regras dos habitos */
 const areaOn=id=>S.main.areas.find(a=>a.id===id)?.on;
-const areaN=id=>S.main.areas.find(a=>a.id===id)?.n||'Sem área';
+const areaN=id=>S.main.areas.find(a=>a.id===id)?.n||(id==='google'?'Google Agenda':'Sem área');
 const live=()=>S.main.habits.filter(h=>h.status!=='archived'&&areaOn(h.area));
 const paused=(h,k)=>(h.off||[]).some(o=>k>=o.a&&(!o.b||k<o.b));
 const onDay=(h,k)=>k>=h.start&&(!h.end||k<h.end)&&!paused(h,k);
-const due=(h,k)=>{const f=h.freq||{};return f.t==='days'?(f.days||[]).includes(dt(k).getDay()):f.t==='interval'?((diff(h.start,k)%f.n)+f.n)%f.n===0:f.t!=='week'};
+const due=(h,k)=>{const f=h.freq||{};return f.t==='days'?(f.days||[]).includes(dt(k).getDay()):f.t==='interval'?((diff(h.start,k)%f.n)+f.n)%f.n===0:f.t==='fase'?phaseOf(k)===f.f:f.t!=='week'};
 const isDone=(h,v)=>h.type==='num'?v>=h.target:v>=1;
-const freqT=h=>{const f=h.freq||{};return f.t==='week'?`${f.n}x por semana`:f.t==='days'?(f.days||[]).map(d=>WN[d].slice(0,3)).join(', '):f.t==='interval'?`A cada ${f.n} dias`:'Todo dia'};
+const freqT=h=>{const f=h.freq||{};return f.t==='week'?`${f.n}x por semana`:f.t==='days'?(f.days||[]).map(d=>WN[d].slice(0,3)).join(', '):f.t==='interval'?`A cada ${f.n} dias`:f.t==='fase'?FS[f.f]:'Todo dia'};
 const weekDone=(h,k)=>{let n=0,m=monday(k);for(let i=0;i<7;i++)if(LG(add(m,i))[h.id]?.d)n++;return n};
 const dayList=k=>live().filter(h=>h.status!=='paused'&&(onDay(h,k)||k<h.start)&&(due(h,k)||h.freq.t==='week'||LG(k)[h.id]));
 function dayStat(k){
@@ -222,7 +226,7 @@ function book(o={}){
  const pt=t==='claro'?mix(p.s,'#FFFFFF',.55):t==='medio'?mix(p.a,'#FFFDFA',.62):mix(p.d,p.a,.3);
  const bg={lisa:'none',listras:`repeating-linear-gradient(90deg,${pt} 0 4.2cqw,transparent 4.2cqw 8.4cqw)`,poa:`radial-gradient(circle,${pt} 1.5cqw,transparent 1.65cqw) 0 0/12cqw 12cqw,radial-gradient(circle,${pt} 1.5cqw,transparent 1.65cqw) 6cqw 6cqw/12cqw 12cqw`,floral:`url("${floral(t==='claro'?mix(p.a,p.s,.25):t==='medio'?mix(p.a,'#FFFDFA',.6):mix(p.d,p.a,.62)).replace(/'/g,'%27')}") 0 0/38cqw`}[f.cStyle];
  const it=f.cPhoto&&photos().find(i=>i.id===f.cPhotoId)||f.cPhoto&&photos()[0];
- return`<span class="bk ${f.cStyle} ${it?'has':''}" style="--cb:${cb};--ci:${ci};--cl:${p.d};--ac:${p.a}"><span class="rb"></span><span class="pt" style="background:${bg.replace(/"/g,'&quot;')}"></span>${f.cStyle==='lisa'?'<span class="el"></span>':''}<span class="sp0"></span><span class="fr"></span><span class="in"><span class="pl"><span class="ti">${esc(f.cTitle||'Meu Diário')}</span>${f.cSub?`<span class="su">${esc(f.cSub)}</span>`:''}${f.name?`<span class="nm ${f.name.length>11?'lg':''}">${esc(f.name)}</span>`:''}</span>${it?`<img class="ph" data-s="${esc(it.s)}" src="${src(it.s)}" alt="">`:''}</span></span>`;
+ return`<span class="bk ${f.cStyle} ${it?'has':''}" style="--cb:${cb};--ci:${ci};--cl:${p.d};--ac:${p.a}"><span class="rb"></span><span class="pt" style="background:${bg.replace(/"/g,'&quot;')}"></span>${f.cStyle==='lisa'?'<span class="el"></span>':''}<span class="sp0"></span><span class="fr"></span><span class="in"><span class="pl"><span class="ti">${esc(f.cTitle||APP)}</span>${f.cSub?`<span class="su">${esc(f.cSub)}</span>`:''}${f.name?`<span class="nm ${f.name.length>11?'lg':''}">${esc(f.name)}</span>`:''}</span>${it?`<img class="ph" data-s="${esc(it.s)}" src="${src(it.s)}" alt="">`:''}</span></span>`;
 }
 const photos=()=>S.main.boards.flatMap(b=>b.items);
 const season=()=>S.main.seasons.find(s=>s.start<=now()&&add(s.start,s.days)>now());
@@ -249,7 +253,7 @@ const pr=(a,v,on,html,c='chip')=>`<button type="button" class="${c}" data-a="${a
 const sw=(k,t)=>`<button type="button" class="sw" role="switch" data-a="pref" data-v="${k}" aria-checked="${!!P()[k]}"><span>${t}</span><i></i></button>`;
 const SILK=`<svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="sb"><feGaussianBlur stdDeviation="9"/></filter><linearGradient id="s0" x2="1" y2="1"><stop style="stop-color:var(--k1)"/><stop offset="1" style="stop-color:var(--k2)"/></linearGradient></defs><path fill="url(#s0)" d="M0 0h1200v220H0z"/><g filter="url(#sb)"><path style="fill:var(--k3)" opacity=".55" d="M-20 60C180 40 300 190 560 240H380C220 200 120 110-20 110zM300-20c120 90 300 90 420 260h-90C540 110 380 90 250-20zM700-20c60 120 260 110 520 190v50C980 150 720 130 640-20z"/><path style="fill:var(--k4)" opacity=".7" d="M-20 20c220-10 340 150 600 220h-70C300 180 180 60-20 48zM360-20c130 80 300 100 400 260h-34C620 90 470 70 330-20zM760-20c60 90 240 100 460 160v26C980 110 800 90 736-20z"/><path style="fill:var(--k3)" opacity=".4" d="M-20 170c100 0 190 20 260 70H160C110 210 40 196-20 200zM980-20c60 50 140 70 240 80v24c-120-8-220-50-270-104z"/></g></svg>`;
 function hRow(h){
- const l=LG(day)[h.id],v=l?.v||0,ok=!!l?.d,f=h.freq.t==='week'?`${weekDone(h,day)} de ${h.freq.n} na semana`:P().group==='area'?MOM.find(m=>m[0]===h.time)?.[1]:areaN(h.area);
+ const l=LG(day)[h.id],v=l?.v||0,ok=!!l?.d,f=h.freq.t==='week'?`${weekDone(h,day)} de ${h.freq.n} na semana`:h.freq.t==='fase'?FS[h.freq.f]:P().group==='area'?MOM.find(m=>m[0]===h.time)?.[1]:areaN(h.area);
  let c='';
  if(h.type==='num')c=`<div class="st"><button class="ib" data-a="step" data-v="${h.id}" data-n="-1" aria-label="Diminuir ${esc(h.title)}" ${v?'':'disabled'}>${ic('minus')}</button><button class="lk" data-a="typeN" data-v="${h.id}" aria-label="Digitar valor de ${esc(h.title)}"><span>${nf(v)} / ${nf(h.target)}<br>${esc(h.unit)}</span></button><button class="ib" data-a="step" data-v="${h.id}" data-n="1" aria-label="Aumentar ${esc(h.title)}">${ic('plus')}</button></div>`;
  if(h.type==='scale')c=`<div class="sc" role="group" aria-label="${esc(h.title)}">${[1,2,3,4,5].map(n=>`<button data-a="scale" data-v="${h.id}" data-n="${n}" aria-label="${n} de 5" aria-pressed="${v===n}"><i>${n}</i></button>`).join('')}</div>`;
@@ -279,6 +283,7 @@ hoje(){
  ${glass()}
  <section class="card g"><h2>Como você está</h2><div>${Object.keys(NIV).map(lvRow).join('')}</div><label>Gratidão ou nota do dia<textarea id="note" data-i="note" placeholder="Uma linha já basta">${esc(y.note)}</textarea></label></section>
  ${se?`<section class="g"><h2>${esc(se.title)}</h2><div class="bar"><i style="width:${(diff(se.start,td)+1)/se.days*100}%"></i></div><p class="m">Dia ${diff(se.start,td)+1} de ${se.days}. Foco em ${se.areas.map(a=>esc(areaN(a))).join(' e ')}.</p></section>`:''}
+ ${faseCard()}
  ${insCard()}
  <section><button class="lk" data-a="go" data-v="reflexao">${ic('notebook-pen')}${dt(td).getDay()===0?'Hoje é dia de reflexão semanal':'Reflexão e temporadas'}</button></section></aside></div>`;
 },
@@ -355,14 +360,15 @@ function radarS(ar){
 }
 function lighter(h){
  if(h.type==='num'&&h.target>(h.step||1)){const s=h.step||1,n=Math.max(s,Math.round(h.target*.5/s)*s);if(n<h.target)return{t:`De ${nf(h.target)} para ${nf(n)} ${h.unit}`,f:x=>x.target=n}}
+ if(h.freq.t==='fase')return;
  if(h.freq.t!=='week')return{t:'De todo dia para 3x por semana',f:x=>x.freq={t:'week',n:3}};
  if(h.freq.n>1)return{t:`De ${h.freq.n}x para ${h.freq.n-1}x por semana`,f:x=>x.freq={t:'week',n:h.freq.n-1}};
 }
 
 function render(){
- if(!ready)return;theme();$('#v').dataset.view=view;$('#v').classList.toggle('in',fresh);fresh=false;const pid=popId;const a=document.activeElement,id=a?.id,fa=a?.dataset?.a,fv=a?.dataset?.v,fn=a?.dataset?.n,inV=$('#v').contains(a);
+ if(!ready)return;phReset();theme();$('#v').dataset.view=view;$('#v').classList.toggle('in',fresh);fresh=false;const pid=popId;const a=document.activeElement,id=a?.id,fa=a?.dataset?.a,fv=a?.dataset?.v,fn=a?.dataset?.n,inV=$('#v').contains(a);
  const pl=mods().length>0,nv=[['hoje','Hoje','sun'],['resumo','Resumo','share-2','d'],...(pl?[['planner','Planner','calendar-days']]:[]),...(mOn('financas')?[['financas','Finanças','wallet','d']]:[]),['mural','Mural','images',pl?'d':''],0,...(pl?[['mural','Mural','images','mo']]:[]),['progresso','Progresso','chart-no-axes-column'],...(P().cyOn?[['ciclo','Ciclo','droplet','d']]:[]),['rituais','Rituais','list-checks','d'],['reflexao','Reflexão','notebook-pen','d'],['ajustes','Ajustes','sliders-horizontal',pl?'d':'']];
- $('#nav').innerHTML=`<div class="t d">Meu Diário</div>`+nv.map(x=>x?`<button class="${x[3]||''}" data-a="go" data-v="${x[0]}" ${view===x[0]||x[0]==='hoje'&&view==='resumo'&&innerWidth<861?'aria-current="page"':''}>${ic(x[2])}${x[1]}</button>`:`<button class="ai" data-a="ai" aria-label="Registrar com IA">${ic('sparkles')}<span>Registrar com IA</span></button>`).join('')+thB('d end')+`<button class="d" data-a="cover">${ic('book')}Ver capa</button>`;
+ $('#nav').innerHTML=`<div class="t d">${APP}</div>`+nv.map(x=>x?`<button class="${x[3]||''}" data-a="go" data-v="${x[0]}" ${view===x[0]||x[0]==='hoje'&&view==='resumo'&&innerWidth<861?'aria-current="page"':''}>${ic(x[2])}${x[1]}</button>`:`<button class="ai" data-a="ai" aria-label="Registrar com IA">${ic('sparkles')}<span>Registrar com IA</span></button>`).join('')+thB('d end')+`<button class="d" data-a="cover">${ic('book')}Ver capa</button>`;
  fabR(false);
  $('#v').innerHTML=(demo?`<div class="demo"><span>Você está vendo dados de exemplo.</span><button class="lk" data-a="leaveDemo">${bak?'Voltar ao meu':'Criar o meu'}</button></div>`:'')+`<div class="qk">${thB('ib')}<button class="ib" data-a="go" data-v="ajustes" aria-label="Ajustes">${ic('sliders-horizontal')}</button></div>`+V[view]();
  popId='';alive(pid);const g=$('#rg');if(g){lastPct=+g.dataset.p;requestAnimationFrame(()=>requestAnimationFrame(()=>g.setAttribute('stroke-dashoffset',289*(1-lastPct))))}
@@ -418,10 +424,10 @@ function habitForm(h){
  const n=!h.id,f=h.freq||{t:'daily'};
  dlg(`<h2>${n?'Novo ritual':'Editar ritual'}</h2><form id="hf" data-id="${h.id||''}"><label>Nome<input id="hn" required maxlength="50" value="${esc(h.title)}"></label><label>Área<select id="ha">${S.main.areas.map(a=>`<option value="${a.id}" ${a.id===h.area?'selected':''}>${esc(a.n)}</option>`).join('')}</select></label><label>Formato<select id="ht" ${n?'':'disabled'}>${TYP.map(([k,t])=>`<option value="${k}" ${k===h.type?'selected':''}>${t}</option>`).join('')}</select></label>
  <div class="row" id="hq"><label style="flex:1">Meta<input id="hg" inputmode="decimal" value="${nf(h.target||1).replace(/\./g,'')}"></label><label style="flex:1">Unidade<input id="hu" maxlength="12" value="${esc(h.unit||'min')}"></label><label style="flex:1">Passo<input id="hp" inputmode="decimal" value="${nf(h.step||1).replace(/\./g,'')}"></label></div>
- <label>Frequência<select id="hr">${[['daily','Todo dia'],['days','Dias específicos'],['week','Vezes por semana'],['interval','A cada alguns dias']].map(([k,t])=>`<option value="${k}" ${k===f.t?'selected':''}>${t}</option>`).join('')}</select></label>
- <div class="row wrap" id="hd" style="gap:4px">${WD.map((d,i)=>`<button type="button" class="chip" data-a="tog" data-v="${i}" aria-pressed="${(f.days||[1,3,5]).includes(i)}" aria-label="${WN[i]}" style="padding:0 14px">${d}</button>`).join('')}</div><label id="hx">Quantidade<input id="hk" type="number" min="1" max="30" value="${f.n||3}"></label>
+ <label>Frequência<select id="hr">${[['daily','Todo dia'],['days','Dias específicos'],['week','Vezes por semana'],['interval','A cada alguns dias'],...(P().cyOn||f.t==='fase'?[['fase','Numa fase do ciclo']]:[])].map(([k,t])=>`<option value="${k}" ${k===f.t?'selected':''}>${t}</option>`).join('')}</select></label>
+ <div class="row wrap" id="hd" style="gap:4px">${WD.map((d,i)=>`<button type="button" class="chip" data-a="tog" data-v="${i}" aria-pressed="${(f.days||[1,3,5]).includes(i)}" aria-label="${WN[i]}" style="padding:0 14px">${d}</button>`).join('')}</div><label id="hy">Fase<select id="hf0">${[...new Set([...phs(),...(f.f?[f.f]:[])])].map(k=>`<option value="${k}" ${k===f.f?'selected':''}>${FA[k][0]}</option>`).join('')}</select></label><label id="hx">Quantidade<input id="hk" type="number" min="1" max="30" value="${f.n||3}"></label>
  <label>Momento<select id="hm">${MOM.map(([k,t])=>`<option value="${k}" ${k===h.time?'selected':''}>${t}</option>`).join('')}</select></label><button type="button" class="sw" role="switch" id="hz" data-a="togS" aria-checked="${!!h.anchor}"><span>Ritual âncora</span><i></i></button><button class="btn">${n?'Adicionar ritual':'Salvar ritual'}</button>${n?'':`<div class="row wrap"><button type="button" class="btn o" data-a="pause" data-v="${h.id}">${h.status==='paused'?'Retomar':'Pausar'}</button><button type="button" class="btn o" data-a="arch" data-v="${h.id}">Arquivar</button></div>`}</form>`);
- const sync=()=>{$('#hq').hidden=$('#ht').value!=='num';const r=$('#hr').value;$('#hd').hidden=r!=='days';$('#hx').hidden=r!=='week'&&r!=='interval';$('#hx').firstChild.textContent=r==='week'?'Vezes por semana':'Intervalo em dias'};
+ const sync=()=>{$('#hq').hidden=$('#ht').value!=='num';const r=$('#hr').value;$('#hd').hidden=r!=='days';$('#hy').hidden=r!=='fase';$('#hx').hidden=r!=='week'&&r!=='interval';$('#hx').firstChild.textContent=r==='week'?'Vezes por semana':'Intervalo em dias'};
  $('#ht').onchange=$('#hr').onchange=sync;sync();
 }
 function seasonForm(s){
@@ -464,7 +470,7 @@ function startDemo(){
  m.seasons=[{id:'s1',title:'Foco no Sono e na Pele',start:add(t,-17),days:60,areas:['sono','pele']}];
  m.boards=[{id:'b1',title:'Meu ano',sub:'Leveza, presença e constância',layout:'masonry',home:true,season:'',items:Object.keys(cp).map((k,i)=>({id:'i'+i,s:'art:'+k,c:cp[k],a:k,r:rs[i]}))}];
  const w=monday(t);m.reviews[add(w,-7)]={0:'Mais calma do que na semana passada.',1:'Deixar a garrafa de água na mesa.',2:'Leitura curta, de 10 minutos.'};
- demoPlan();demoMore();demoGest();demoFin();demoCyc();demoBoards();day=t;const hv=hashV();view=hv;enter(true);
+ demoPlan();demoMore();demoGest();demoFin();demoCyc();demoCrescer();demoBoards();day=t;const hv=hashV();view=hv;enter(true);
 }
 
 /* Acoes */
@@ -525,14 +531,14 @@ wipe(){if(demo)return A.leaveDemo();sure('Apagar tudo?','Rituais, histórico, no
  try{localStorage.removeItem(LS);localStorage.removeItem('md:capa')}catch{}ready=false;S=newS();ob=null;view='hoje';onboard();toast(ok?'Tudo apagado':'Parte ficou na nuvem. Tente de novo.')})}
 };
 V.planner=V_planner;V.ciclo=V_ciclo;V.financas=V_fin;V.resumo=V_resumo;
-Object.assign(A,PA,VA,CYA,CA,FAA,MOA,RSA);
+Object.assign(A,PA,VA,CYA,CA,FAA,MOA,RSA,GA);
 const pv=()=>{const e=$('#pv');if(e)e.innerHTML=book(ob?{cPhoto:false}:{})};
 const I={
 none(){},plT(v,e){revw.plan[v].title=e.value},
 pref(v,e){P()[v]=e.value;if(!ob)save();pv()},note(v,e){(mon(day).days[day]??={}).note=e.value;saveDay(day)},rev(v,e){(S.main.reviews[monday(now())]??={})[v]=e.value;save()},
 draft(v,e){draft=e.value},bTitle(v,e){edit.title=e.value},bSub(v,e){edit.sub=e.value},pCap(v,e){edit.items.find(i=>i.id===v).c=e.value},
 rvV(v,e){revw.items[v].v=num(e.value)},obT(v,e){ob.txt=e.value},obG(v,e){const n=num(e.value);if(n)ob.kit[v].target=n},...CYI,...CVI,...MOI};
-const C={heatH(v,e){heatH=e.value;render()},bSeason(v,e){edit.season=e.value},pArea(v,e){edit.items.find(i=>i.id===v).a=e.value},rvS(v,e){revw.items[v].v=+e.value},...PC,...CYC,...CVC};
+const C={heatH(v,e){heatH=e.value;render()},bSeason(v,e){edit.season=e.value},pArea(v,e){edit.items.find(i=>i.id===v).a=e.value},rvS(v,e){revw.items[v].v=+e.value},...PC,...CYC,...CVC,icF};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('input',e=>{const b=e.target;if(b.dataset?.i)I[b.dataset.i](b.dataset.v,b)});
 document.addEventListener('change',e=>{const b=e.target;if(b.dataset?.c)C[b.dataset.c](b.dataset.v,b)});
@@ -542,7 +548,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(f.id==='af'){const n=$('#an').value.trim();if(!n)return;if(id)S.main.areas.find(a=>a.id===id).n=n;else S.main.areas.push({id:uid(),n,i:'flower-2',on:true});save();close();render()}
  if(f.id==='sf'){const s={id:id||uid(),title:$('#sn').value.trim(),days:+$('#sd').value,start:$('#ss').value,areas:[...f.querySelectorAll('.chip[aria-pressed=true]')].map(b=>b.dataset.v)};if(!s.areas.length)return toast('Escolha ao menos uma área');const l=S.main.seasons,i=l.findIndex(x=>x.id===id);i<0?l.unshift(s):l[i]=s;save();close();render()}
  if(f.id==='hf'){const o=H(id),r=$('#hr').value,t=$('#ht').value,ds=[...f.querySelectorAll('#hd .chip[aria-pressed=true]')].map(b=>+b.dataset.v),k=Math.max(1,Math.min(r==='week'?7:30,+$('#hk').value||1));if(r==='days'&&!ds.length)return toast('Escolha ao menos um dia');
-  const h={title:$('#hn').value.trim(),area:$('#ha').value,type:t,time:$('#hm').value,anchor:$('#hz').getAttribute('aria-checked')==='true',freq:r==='days'?{t:r,days:ds}:r==='daily'?{t:r}:{t:r,n:k}};if(!h.title)return;if(t==='num')Object.assign(h,{target:num($('#hg').value)||1,unit:$('#hu').value.trim()||'vezes',step:num($('#hp').value)||1});
+  const h={title:$('#hn').value.trim(),area:$('#ha').value,type:t,time:$('#hm').value,anchor:$('#hz').getAttribute('aria-checked')==='true',freq:r==='days'?{t:r,days:ds}:r==='daily'?{t:r}:r==='fase'?{t:r,f:$('#hf0').value}:{t:r,n:k}};if(!h.title)return;if(t==='num')Object.assign(h,{target:num($('#hg').value)||1,unit:$('#hu').value.trim()||'vezes',step:num($('#hp').value)||1});
   if(o){if(o.title!==h.title)o.kw=[...(o.kw||[]),norm(h.title)];Object.assign(o,h)}else S.main.habits.push({...newHabit({...h,kw:[norm(h.title)]},h.area)});save();close();render();toast(o?'Ritual salvo':'Ritual adicionado')}
  if(f.id==='aif'){const t=$('#ait').value.trim(),dm=dumpM;if(!t)return $('#ait').focus();stopMic();const b=$('#aib');b.disabled=true;b.textContent='Lendo';const k=day;try{const r=await readDay(t,dm);if(!$('#dlg').open)return;if(!r.items.length&&!Object.keys(r.day).length&&!r.plan.length)return aiBox('Não reconheci nada. Tente frases mais diretas.',dm);revw={...r,k};review()}catch{}}
  if(f.id==='obf'){if(ob.step===0&&!P().name.trim())return $('#obn').focus();if(ob.step===1&&!ob.areas.length)return toast('Escolha ao menos uma área');

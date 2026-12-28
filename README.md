@@ -33,6 +33,7 @@ O endereço será `https://esln99.github.io/planner/`.
 | `movimento.js` | Animações do ciclo |
 | `canvas.js` | Mural livre e exportação em PNG e PDF |
 | `resumo.js` | Resumo do dia e imagem para o Instagram |
+| `crescer.js` | Rituais por fase, Google Agenda e retrospectiva |
 | `app.js` | Estado, telas, salvamento e ações |
 | `supabase/migrations` | Tabelas do Planner com RLS, ainda sem uso no app |
 
