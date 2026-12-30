@@ -2,6 +2,9 @@
 'use strict';
 /* Icones extras, somados em app.js */
 const ICN={
+'bath':'<path d="M10 4 8 6"/><path d="M17 19v2"/><path d="M2 12h20"/><path d="M7 19v2"/><path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>',
+'music':'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+'flame':'<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',
 'menu':'<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
 'target':'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
 'utensils':'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
@@ -16,9 +19,9 @@ const VD=()=>S.p.vida;
 /* ---------- Menu ---------- */
 const MENU=[
 ['dia','Dia a dia',[['agenda','Agenda','calendar-days'],['tarefas','Tarefas','circle-check'],['habitos','Hábitos','list-checks'],['diario','Diário','notebook-pen'],['listas','Listas','list']]],
-['plano','Planejamento',[['metas','Metas','target'],['revisao','Revisão','rotate-ccw'],['evolucao','Evolução','chart-no-axes-column'],['mural','Quadro dos sonhos','images']]],
+['plano','Planejamento',[['metas','Metas','target'],['revisao','Revisão','rotate-ccw'],['evolucao','Evolução','chart-no-axes-column'],['mural','Mural dos sonhos','images']]],
 ['org','Organização',[['financas','Finanças','wallet'],['alimentacao','Alimentação','utensils'],['casa','Casa','house'],['mercado','Compras','shopping-basket']]],
-['bem','Bem estar',[['saude','Saúde','stethoscope'],['ciclo','Ciclo','droplet'],['autocuidado','Autocuidado','flower-2']]],
+['bem','Bem estar',[['saude','Saúde','heart'],['ciclo','Meu ciclo','flower-2'],['autocuidado','Autocuidado','sparkles']]],
 ['des','Desenvolvimento',[['estudos','Estudos','graduation-cap'],['leitura','Leitura','book-open']]]];
 const ITENS=MENU.flatMap(g=>g[2]);
 const verM=k=>k==='ciclo'?P().cyOn:P().mods[k]!==false;
@@ -38,22 +41,41 @@ function navH(){
 /* ---------- Titulos e faixas com foto ---------- */
 const ini=t=>`<span class="ini" aria-hidden="true">${t[0]}</span><span aria-hidden="true">${esc(t.slice(1))}</span>`;
 const tit=t=>`<h1 class="tt0" aria-label="${esc(t)}">${ini(t)}</h1>`;
-const FTX={agenda:['agenda','50% 66%'],tarefas:['couro','20% 22%'],habitos:['halteres','50% 46%'],diario:['cama','50% 80%'],listas:['couro','50% 78%'],metas:['mala','50% 74%'],revisao:['agenda','50% 60%'],evolucao:['pilates','50% 30%'],mural:['piscina','50% 82%'],financas:['couro','50% 62%'],alimentacao:['prato','50% 50%'],casa:['sucos','50% 48%'],mercado:['sacolas','50% 62%'],saude:['pilates','50% 72%'],ciclo:['cama','50% 22%'],autocuidado:['mascara','50% 60%'],estudos:['agenda','20% 62%'],leitura:['lendo','50% 52%']};
-const fotoP=v=>P().fot?.[v]||'';
-const fotoH=v=>fotoP(v)?img(fotoP(v)):`<img src="fotos/${FTX[v][0]}.webp" style="object-position:${FTX[v][1]}" alt="">`;
-const ban=(v,t,s='',b='')=>`<header class="bn"><div class="bnT">${tit(t)}${s?`<p class="m">${esc(s)}</p>`:''}${b?`<div class="row wrap">${b}</div>`:''}</div><div class="bnF">${fotoH(v)}<button class="ib" data-a="fotoT" data-v="${v}" aria-label="Trocar a foto de ${esc(t)}" title="Trocar foto">${ic('image-plus')}</button></div></header>`;
-let fotoV='';
-const fotoI=document.createElement('input');fotoI.type='file';fotoI.accept='image/jpeg,image/png,image/webp';
-fotoI.onchange=async()=>{const f=fotoI.files[0],v=fotoV;fotoI.value='';if(!f||!v)return;try{toast('Preparando a foto');const{o}=await shrink(f),s=await keep(o),old=fotoP(v);P().fot={...P().fot,[v]:s};if(old)drop(old);save();render();toast('Foto trocada')}catch{toast('Use uma foto JPEG, PNG ou WEBP')}};
+const ROSA={id:'rosa',a:'#E3A9B4',s:'#FDF3F4',d:'#5B4A50'};
+/* Desenhos do topo, em tracos finos e tons pastel */
+const flor=(x,y,s,c,m='#F6E3B8')=>`<g transform="translate(${x} ${y}) scale(${s})">${[0,72,144,216,288].map(a=>`<path transform="rotate(${a})" d="M0-3C-9-10-7-21 0-21S9-10 0-3z" fill="${c}"/>`).join('')}<circle r="4.6" fill="${m}"/></g>`;
+const cora=(x,y,s,c,r=0)=>`<path transform="translate(${x} ${y}) rotate(${r}) scale(${s})" d="M0 9C-15-1-12-14-4-13-1-12.5 0-9 0-8c0-1 1-4.5 4-5C12-14 15-1 0 9z" fill="${c}"/>`;
+const laco=(x,y,s,c,d)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}" stroke="${d}" stroke-width="1.3" stroke-linejoin="round"><path d="M-2 3C-6 14-12 20-17 25l8-1 3 6C-1 20 1 12 1 4z"/><path d="M2 3c4 11 10 17 15 22l-8-1-3 6C1 20-1 12-1 4z"/><path d="M0 0C-12-15-29-15-29-3S-13 12 0 2z"/><path d="M0 0c12-15 29-15 29-3S13 12 0 2z"/><circle r="5"/></g>`;
+const cara=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="#4A4648" stroke-width="1.9" stroke-linecap="round"><path d="M-9 0v1M9 0v1M-3.5 3q3.5 3.6 7 0"/><g stroke="none" fill="#F2A9B5" opacity=".75"><ellipse cx="-14" cy="5" rx="3.6" ry="2.2"/><ellipse cx="14" cy="5" rx="3.6" ry="2.2"/></g></g>`;
+const DES={
+autocuidado:()=>`<ellipse cx="150" cy="142" rx="104" ry="8" fill="#F1DDE1"/><g stroke="#4A4648" stroke-width="1.5" stroke-linejoin="round"><path d="M112 74h78v50a14 14 0 0 1-14 14h-50a14 14 0 0 1-14-14z" fill="#FFF"/><rect x="106" y="56" width="90" height="20" rx="8" fill="#F6CBD3"/><path d="M214 84h34v44a10 10 0 0 1-10 10h-14a10 10 0 0 1-10-10z" fill="#E4DCF1"/><rect x="222" y="66" width="18" height="18" rx="4" fill="#FFF"/><path d="M231 66V54h-13" fill="none" stroke-linecap="round"/><path d="M58 98h30v40H58z" fill="#FDF1DC"/><path d="M73 98v-8" fill="none"/></g><path d="M73 90c-7-6-3-13 0-20 5 8 7 14 0 20z" fill="#F7CF9A"/>${cara(151,102)}${laco(151,60,.72,'#FBE3E7','#4A4648')}${flor(262,48,.8,'#F6CBD3')}${cora(44,58,.8,'#F2B6C0',-14)}${cora(270,112,.6,'#D9CDEB',12)}${flor(30,120,.62,'#E4DCF1')}`,
+saude:()=>`<ellipse cx="150" cy="144" rx="96" ry="8" fill="#DFEAE3"/><path d="M150 136C82 96 88 38 124 38c16 0 24 12 26 20 2-8 10-20 26-20 36 0 42 58-26 98z" fill="#F9D3D9" stroke="#4A4648" stroke-width="1.5"/>${cara(150,84,1.15)}<g stroke="#4A4648" stroke-width="1.5" stroke-linejoin="round"><g transform="rotate(-32 240 104)"><rect x="212" y="92" width="56" height="24" rx="12" fill="#FFF"/><path d="M240 92h16a12 12 0 0 1 0 24h-16z" fill="#CFE3D8"/></g><path d="M44 78h26v50a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z" fill="#FFF"/><path d="M44 98h26v30a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z" fill="#CFE4EE"/></g>${flor(250,46,.8,'#CFE3D8')}${cora(84,42,.7,'#F2B6C0',-12)}<path d="M206 36v14M199 43h14" stroke="#A6C7B9" stroke-width="5" stroke-linecap="round"/>`,
+ciclo:()=>`<circle cx="150" cy="84" r="60" fill="#FCEDEF"/><path d="M172 34a54 54 0 1 0 22 80 44 44 0 1 1-22-80z" fill="#F6CBD3" stroke="#4A4648" stroke-width="1.5" stroke-linejoin="round"/><g transform="rotate(-14 122 92)">${cara(118,92,.86)}</g>${flor(186,122,1.05,'#FBDCE1')}${flor(212,104,.72,'#E4DCF1')}${flor(164,138,.66,'#F6CBD3')}${cora(214,56,.85,'#F2B6C0',14)}${cora(60,44,.6,'#D9CDEB',-14)}<g fill="#EFD9A6"><path d="M240 78l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5zM70 116l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>`};
+const desenho=v=>DES[v]?`<svg class="dsn" viewBox="20 20 260 134" aria-hidden="true">${DES[v]()}</svg>`:'';
+const ban=(v,t,s='',b='')=>`<header class="bn ${DES[v]?'fofo':''}"><div class="bnT">${tit(t)}${s?`<p class="m">${esc(s)}</p>`:''}${b?`<div class="row wrap">${b}</div>`:''}</div>${desenho(v)}</header>`;
+
+/* ---------- Agua ---------- */
+const aguaH=()=>live().find(h=>h.type==='num'&&h.unit==='L'&&h.status!=='paused');
+const aguaM=()=>aguaH()?.target||P().aguaM||2,aguaU=()=>P().aguaU||.25;
+const aguaV=k=>{const h=aguaH();return(h?LG(k)[h.id]?.v:DY(k).agua)||0};
+const dois=n=>Math.round(n*1000)/1000;
+function aguaS(v){v=Math.max(0,dois(v));const h=aguaH(),was=aguaV(day)>=aguaM();if(h)setLog(h,day,v);else{(mon(day).days[day]??={}).agua=v;saveDay(day)}navigator.vibrate?.(8);render();if(!was&&v>=aguaM()){toast('Meta de água completa');atEl($('.agC'),14)}}
+const copo=f=>`<svg viewBox="0 0 32 40" aria-hidden="true"><path class="ga" d="M5 4h22l-3 30a3 3 0 0 1-3 2.7H11A3 3 0 0 1 8 34z"/>${f?`<path class="gf" style="clip-path:inset(${Math.round((1-f)*74+14)}% 0 0 0)" d="M5 4h22l-3 30a3 3 0 0 1-3 2.7H11A3 3 0 0 1 8 34z"/>`:''}</svg>`;
+function aguaC(){
+ const v=aguaV(day),M=aguaM(),U=aguaU(),n=Math.min(14,Math.max(1,Math.ceil(M/U-1e-6))),c=v/U,m=monday(day);
+ return`<section class="cd0 ag1" data-c0="agua"><div class="cdH"><h2>Água</h2><button class="ib" data-a="agM" aria-label="Ajustar meta de água">${ic('sliders-horizontal')}</button></div><p class="agN"><b>${nf(v)}</b> de ${nf(M)} L <span class="m">${v>=M?'Meta completa':`${nf(Math.ceil((M-v)/U-1e-6))} ${Math.ceil((M-v)/U-1e-6)>1?'copos':'copo'} para a meta`}</span></p>
+ <div class="agC" style="--n:${n>8?Math.ceil(n/2):n}" role="group" aria-label="Copos de água">${Array.from({length:n},(_,i)=>`<button data-a="agT" data-n="${i+1}" aria-pressed="${c>=i+1-1e-6}" aria-label="${i+1} ${i?'copos':'copo'}">${copo(Math.max(0,Math.min(1,c-i)))}</button>`).join('')}</div>
+ <div class="agS"><button class="ib bd" data-a="agA" data-v="-1" ${v?'':'disabled'} aria-label="Tirar um copo">${ic('minus')}</button><button class="btn" data-a="agA" data-v="1">${ic('plus')}${nf(U*1000)} ml</button><div class="agD" aria-hidden="true">${[0,1,2,3,4,5,6].map(i=>{const k=add(m,i);return`<span class="${k===day?'on':''}"><i><u style="height:${Math.min(100,aguaV(k)/M*100)}%"></u></i>${WD[dt(k).getDay()]}</span>`}).join('')}</div></div></section>`;
+}
 
 /* ---------- Capa ---------- */
 function capaC(o={}){
- const f={...P(),...o},p=PAL.find(x=>x.id===f.pal)||PAL[0],t=f.cTone,a=p.id==='areia';
- return t==='profundo'?[a?'#4A4039':mix(p.d,'#2A221D',.2),a?'#E4DDD5':mix(p.s,'#FFFFFF',.2)]:t==='medio'?[a?'#C3B6A7':mix(p.a,p.s,.45),a?'#453B34':mix(p.d,'#1E1814',.2)]:[a?'#DAD4CF':mix(p.s,p.a,.14),a?'#574C44':mix(p.d,'#574C44',.3)];
+ const f={...P(),...o},p=PAL.find(x=>x.id===f.pal)||PAL[0],t=f.cTone,a=p.id==='grafite';
+ return t==='profundo'?[a?'#2C2B2A':mix(p.d,'#2A221D',.2),a?'#F1EFEB':mix(p.s,'#FFFFFF',.2)]:t==='medio'?[a?'#CFCDC9':mix(p.a,p.s,.45),a?'#2C2B2A':mix(p.d,'#1E1814',.2)]:[a?'#F1EFEB':mix(p.s,p.a,.14),a?'#2C2B2A':mix(p.d,'#574C44',.3)];
 }
 /* Versao pequena, para o perfil e o primeiro acesso */
 function book(o={}){const f={...P(),...o},[b,i]=capaC(o);return`<span class="bkn" style="--cb:${b};--ci:${i}"><span class="bkI"><span class="ls"></span>${letra('ret')}${f.name?`<span class="nm">${esc(f.name)}</span>`:''}</span></span>`}
-const TON2=[['claro','Creme'],['medio','Areia'],['profundo','Café']];
+const TON2=[['claro','Off white'],['medio','Cinza'],['profundo','Preto']];
 const coverPick=()=>`<div class="covs c3">${TON2.map(([k,n])=>pr('setP','cTone='+k,P().cTone===k,book({cTone:k})+n,'')).join('')}</div>`;
 const anoC=()=>{const d=new Date();return d.getFullYear()+(d.getMonth()===11?1:0)};
 function capaH(){
@@ -65,7 +87,7 @@ function capaH(){
 const hi0=()=>{const h=new Date().getHours();return h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite'};
 const emQ=(e,k)=>{const n=diff(now(),k)*1440+mins(e.a)-nowM();return n<=0?'agora':n<60?`em ${n} min`:n<1440?`em ${dur(n)}`:rel(k).toLowerCase()};
 const cd=(k,t,i,v,b,c='')=>`<section class="cd0 ${c}" data-c0="${k}"><div class="cdH"><h2>${t}</h2>${v?`<button class="ib" data-a="goM" data-v="${v}" aria-label="Abrir ${t}">${ic('chevron-right')}</button>`:''}</div>${b}</section>`;
-const CARDS=[['relogio','Relógio'],['seguir','A seguir'],['agenda','Agenda de hoje'],['tarefas','Tarefas'],['rotina','Rotina do dia'],['semana','Hábitos da semana'],['quadro','Quadro dos sonhos'],['diario','Diário'],['metas','Metas'],['dinheiro','Finanças'],['ciclo','Ciclo']];
+const CARDS=[['relogio','Relógio'],['seguir','A seguir'],['agenda','Agenda de hoje'],['tarefas','Tarefas'],['rotina','Rotina do dia'],['semana','Hábitos da semana'],['agua','Água'],['quadro','Mural dos sonhos'],['diario','Diário'],['metas','Metas'],['dinheiro','Finanças'],['ciclo','Meu ciclo']];
 const verC=k=>P().cd?.[k]!==false;
 const rosto=n=>`<svg class="i rs0" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.6v.01M15 9.6v.01"/><path d="${['M8 16.6c2-2.6 6-2.6 8 0','M8.4 16c2-1.3 5.2-1.3 7.2 0','M8.5 15.4h7','M8.2 14.6c2 1.9 5.6 1.9 7.6 0','M7.6 14c1.6 4 7.2 4 8.8 0z'][n-1]}"/></svg>`;
 const humor=()=>`<div class="hum" role="group" aria-label="Humor">${NIV.mood[1].map((w,i)=>`<button data-a="lv" data-v="mood" data-n="${i+1}" aria-pressed="${DY(day).mood===i+1}" aria-label="${w}">${rosto(i+1)}<span>${w}</span></button>`).join('')}</div>`;
@@ -85,15 +107,16 @@ function V_hoje(){
  tarefas:()=>mOn('tarefas')?cd('tarefas','Tarefas','','tarefas',`<ul class="tk1">${[...tk.slice(0,6),...feitas.slice(0,3)].map(t=>`<li class="${t.done?'ok':''}"><button class="ck" data-a="tkC" data-v="${t.id}" aria-pressed="${!!t.done}" aria-label="${esc(t.title)}"><i>${ic('check')}</i></button><button data-a="tk" data-v="${t.id}">${esc(t.title)}${t.due<td&&!t.done?`<small>${esc(rel(t.due))}</small>`:''}</button></li>`).join('')}</ul>${tk.length>6?`<button class="lk" data-a="goM" data-v="tarefas">Mais ${tk.length-6}</button>`:''}<form id="tqH" class="ad0"><input id="tqHi" data-i="none" maxlength="120" aria-label="Nova tarefa" placeholder="Nova tarefa para hoje"><button class="ib" aria-label="Adicionar tarefa">${ic('plus')}</button></form>`):'',
  rotina:()=>cd('rotina','Rotina do dia','','habitos',y.mode==='pausa'?`<p class="m vz">Hoje é dia de pausa. Descanse.</p>`:hs.length?`<div class="rt0">${MOM.map(([id,n,i])=>[n,i,hs.filter(h=>h.time===id&&(y.mode!=='leve'||h.anchor||LG(td)[h.id]))]).filter(x=>x[2].length).map(([n,i,l])=>`<div><h3>${ic(i)}${n}</h3>${l.map(h=>`<button data-a="${h.type==='scale'&&!LG(td)[h.id]?'goM':'check'}" data-v="${h.type==='scale'&&!LG(td)[h.id]?'habitos':h.id}" aria-pressed="${!!LG(td)[h.id]?.d}"><i>${ic('check')}</i><span>${esc(h.title)}</span></button>`).join('')}</div>`).join('')}</div>`:vazio('Monte sua rotina com poucos hábitos.','goM','rituais','Escolher hábitos'),'lar'),
  semana:()=>{const l=live().filter(h=>h.status!=='paused'&&h.freq.t!=='fase').sort((a,b)=>(b.anchor?1:0)-(a.anchor?1:0)).slice(0,7);return l.length?cd('semana','Hábitos da semana','','habitos',semanaT(l),'lar'):''},
- quadro:()=>P().wallHome?cd('quadro','Quadro dos sonhos','','mural',q?.cv?`<button class="cvP" data-a="goM" data-v="mural" aria-label="Abrir o quadro">${cvView(q,false)}</button>`:q&&!q.items.every(i=>i.s.startsWith('art:'))?`<button class="mz m${Math.min(6,q.items.length)}" data-a="goM" data-v="mural" aria-label="Abrir o quadro">${q.items.slice(0,6).map(i=>img(i.s,i.c)).join('')}</button>`:`<button class="mz m6" data-a="goM" data-v="mural" aria-label="Montar meu quadro">${[['mala','50% 74%'],['piscina','50% 82%'],['lendo','50% 52%'],['pilates','50% 72%'],['cama','50% 76%'],['prato','50% 50%']].map(([f,p])=>`<img src="fotos/${f}.webp" style="object-position:${p}" alt="" loading="lazy">`).join('')}</button>`,'lar'):'',
+ agua:()=>aguaC(),
+ quadro:()=>P().wallHome?cd('quadro','Mural dos sonhos','','mural',q?.cv?`<button class="cvP" data-a="goM" data-v="mural" aria-label="Abrir o mural">${cvView(q,false)}</button>`:q&&!q.items.every(i=>i.s.startsWith('art:'))?`<button class="mz m${Math.min(6,q.items.length)}" data-a="goM" data-v="mural" aria-label="Abrir o mural">${q.items.slice(0,6).map(i=>img(i.s,i.c)).join('')}</button>`:`<button class="mz m6" data-a="goM" data-v="mural" aria-label="Montar meu mural">${[['aviao','50% 50%'],['praia','50% 60%'],['banho','50% 70%'],['panqueca','50% 60%'],['hotel','50% 60%'],['estudo','50% 60%']].map(([f,p])=>`<img src="fotos/${f}.webp" style="object-position:${p}" alt="" loading="lazy">`).join('')}</button>`,'lar'):'',
  diario:()=>verM('diario')?cd('diario','Diário','','diario',`${humor()}<label>Gratidão de hoje<textarea id="gr0" data-i="dj" data-v="grat" placeholder="Uma linha já basta">${esc(y.grat)}</textarea></label>`):'',
  metas:()=>verM('metas')?cd('metas','Metas','','metas',ms.length?`<ul class="mt0">${ms.slice(0,3).map(m=>`<li><button data-a="goM" data-v="metas"><span>${m.star?ic('star'):''}${esc(m.n)}</span><b>${Math.round(progM(m)*100)}%</b><i class="bar"><i style="width:${progM(m)*100}%"></i></i></button></li>`).join('')}</ul>`:vazio('O que você quer viver neste ano?','ms','','Primeira meta')):'',
  dinheiro:()=>finCard()?`<div data-c0="dinheiro">${finCard()}</div>`:'',
  ciclo:()=>cycCard()?`<div class="cd0" data-c0="ciclo">${cycCard()}</div>`:''};
  const col=l=>`<div class="cl0">${l.filter(verC).map(k=>C[k]()).join('')}</div>`;
- return`<div class="hero">${['prato','agenda','lendo','piscina'].map((f,i)=>`<img src="fotos/${f}.webp" alt="" style="object-position:${['50% 50%','50% 64%','50% 50%','50% 82%'][i]}">`).join('')}${letra('lin')}</div>
+ return`<div class="hero">${letra('lin')}</div>
  <header class="oi"><div><p class="m">${esc(cap(fmt(td,{weekday:'long',day:'numeric',month:'long'})))}</p><h1>${hi0()}, <em>${esc(P().name)}</em></h1></div><p class="m">${[R>1?`${R} dias seguidos`:'',bl.length?`${bl.length} ${bl.length>1?'contas vencem':'conta vence'} em breve`:''].filter(Boolean).join('. ')}</p></header>
- <div class="dash">${col(['relogio','agenda','tarefas'])}${col(['seguir','rotina','semana','quadro'])}${col(['diario','metas','dinheiro','ciclo'])}</div>`;
+ <div class="dash">${col(['relogio','agenda','tarefas'])}${col(['seguir','rotina','semana','quadro'])}${col(['agua','diario','metas','dinheiro','ciclo'])}</div>`;
 }
 function tique(){
  if(view!=='hoje'||document.hidden)return;const d=new Date(),h=$('#ckH'),m=$('#ckM'),q=$('#nxq');
@@ -137,16 +160,19 @@ function V_revisao(){
 /* ---------- Alimentacao ---------- */
 let alO=0;const RF=[['c','Café da manhã'],['a','Almoço'],['l','Lanche'],['j','Jantar']];
 function V_alim(){
- day=now();const m=add(monday(now()),7*alO),ds=[0,1,2,3,4,5,6].map(i=>add(m,i)),ml=VD().meal,g=glass();
+ day=now();const m=add(monday(now()),7*alO),ds=[0,1,2,3,4,5,6].map(i=>add(m,i)),ml=VD().meal,g=aguaC();
  return ban('alimentacao','Alimentação','O cardápio da semana em uma tela.',mOn('mercado')?`<button class="btn o" data-a="goM" data-v="mercado">${ic('shopping-basket')}Abrir compras</button>`:'')+`<div class="row wrap sp"><div class="row an" style="margin:0"><button class="ib" data-a="alO" data-v="-1" aria-label="Semana anterior">${ic('chevron-left')}</button><h2>${esc(fmt(m,{day:'numeric',month:'short'}).replace('.',''))} a ${esc(fmt(add(m,6),{day:'numeric',month:'short'}).replace('.',''))}</h2><button class="ib" data-a="alO" data-v="1" aria-label="Próxima semana">${ic('chevron-right')}</button></div><button class="lk" data-a="alC">${ic('copy')}Repetir a semana anterior</button></div>
  <div class="al0">${ds.map(k=>`<section class="${k===now()?'td':''}"><h3>${esc(cap(fmt(k,{weekday:'long'}).split('-')[0]))} <span class="m">${dt(k).getDate()}</span></h3>${RF.map(([r,n])=>`<label>${n}<textarea rows="1" id="ml${k}${r}" data-i="ml" data-v="${k}:${r}" maxlength="140">${esc(ml[k]?.[r])}</textarea></label>`).join('')}</section>`).join('')}</div>
  <div class="two sec">${mOn('mercado')?`<section><h2 class="hx">Falta comprar algo?</h2><form id="mqA" class="qa"><input id="mqAi" data-i="none" maxlength="600" aria-label="Itens para a lista de compras" placeholder="Salmão, arroz, tomate"><button class="btn" aria-label="Adicionar às compras">${ic('plus')}</button></form><p class="m gap">Vai direto para Compras.</p></section>`:''}${g}</div>`;
 }
 
 /* ---------- Autocuidado e leitura ---------- */
+const MIMO=[['banho','Banho demorado','bath','#FBE3E7'],['pele','Skincare com calma','sparkles','#EDE6F6'],['vela','Vela acesa','flame','#FDF0DA'],['cha','Chá quentinho','coffee','#E2EEE7'],['musica','Playlist favorita','music','#E1EDF4'],['leitura','Um capítulo','book-open','#FBE3E7'],['along','Alongar o corpo','leaf','#E2EEE7'],['dormir','Dormir mais cedo','moon','#EDE6F6']];
+const CAR=['Você merece essa pausa.','Descansar também é produtivo.','Um carinho por dia já conta.','Vá no seu tempo.','Seja gentil com você hoje.','Pequenos cuidados mudam o dia.','Hoje, menos cobrança.'];
 function V_auto(){
- day=now();const l=dayList(day).filter(h=>['pele','sono','mente'].includes(h.area)),d=l.filter(h=>LG(day)[h.id]?.d).length;
- return ban('autocuidado','Autocuidado',l.length?`${d} de ${l.length} feitos hoje.`:'Um cuidado por vez.',`<button class="btn" data-a="cat" data-v="pele">${ic('plus')}Cuidado</button>`)+(MOM.map(([id,n,i])=>[n,i,l.filter(h=>h.time===id)]).filter(x=>x[2].length).map(([n,i,x])=>`<div class="grp"><h2>${ic(i)}${n}</h2><div class="hs">${x.map(hRow).join('')}</div></div>`).join('')||'<p class="m gap">Escolha um kit pronto para começar.</p>')+`<h2 class="sec hx">Kits prontos</h2><div class="scroll">${[0,1,5].map(i=>`<button class="chip" data-a="pack" data-v="${i}">${ic('plus')}${PACK[i][0]}</button>`).join('')}</div><div class="sec">${insRow()}</div>`;
+ day=now();const l=dayList(day).filter(h=>['pele','sono','mente'].includes(h.area)),d=l.filter(h=>LG(day)[h.id]?.d).length,mi=DY(day).mimo||[];let sm=0;for(let i=0;i<7;i++)sm+=(DY(add(monday(day),i)).mimo||[]).length;
+ return ban('autocuidado','Autocuidado',CAR[dt(day).getDay()],`<button class="btn" data-a="cat" data-v="pele">${ic('plus')}Cuidado</button>`)+`<section><div class="row sp hx"><h2>Mimos de hoje</h2><span class="m">${sm?`${sm} nesta semana`:'Escolha um'}</span></div><div class="mim">${MIMO.map(([k,n,i,c])=>`<button data-a="mim" data-v="${k}" style="--c:${c}" aria-pressed="${mi.includes(k)}"><i>${ic(i)}</i><span>${n}</span><u>${ic('heart')}</u></button>`).join('')}</div></section>
+ <section class="sec"><div class="row sp hx"><h2>Meus cuidados</h2>${l.length?`<span class="m">${d} de ${l.length} hoje</span>`:''}</div>${MOM.map(([id,n,i])=>[n,i,l.filter(h=>h.time===id)]).filter(x=>x[2].length).map(([n,i,x])=>`<div class="grp"><h2>${ic(i)}${n}</h2><div class="hs">${x.map(hRow).join('')}</div></div>`).join('')||'<p class="m">Escolha um kit pronto para começar.</p>'}</section><h2 class="sec hx">Kits prontos</h2><div class="scroll">${[0,1,5].map(i=>`<button class="chip" data-a="pack" data-v="${i}">${ic('plus')}${PACK[i][0]}</button>`).join('')}</div><div class="sec">${insRow()}</div>`;
 }
 const V_leit=()=>{const g=G('listas').rd,n=g.filter(r=>r.s==='done').length,a=g.filter(r=>r.s==='reading').length,o=liV;liV='ler';const h=PV.listas(true);liV=o;return ban('leitura','Leitura',`${n} ${n===1?'concluído':'concluídos'}, ${a} em andamento.`)+h};
 
@@ -156,7 +182,7 @@ hoje:V_hoje,diario:V_diario,metas:V_metas,revisao:V_revisao,alimentacao:V_alim,a
 agenda:()=>ban('agenda','Agenda','',`<button class="btn o" data-a="dump">${ic('sparkles')}Organizar minha semana</button>`)+PV.agenda(),
 tarefas:()=>ban('tarefas','Tarefas',`${open_().length} em aberto.`)+PV.tarefas(),
 mercado:()=>ban('mercado','Compras',`${M_().filter(i=>!i.ok).length} itens na lista.`)+PV.mercado(),
-saude:()=>ban('saude','Saúde','Consultas, exames e remédios.')+PV.saude(),
+saude:()=>{day=now();return ban('saude','Saúde','Cuidar de você também é compromisso.')+`<div class="sd2">${aguaC()}<section class="cd0"><div class="cdH"><h2>Como você está</h2></div>${humor()}${['energy','sleep'].map(lvRow).join('')}</section></div>`+PV.saude()},
 casa:()=>ban('casa','Casa','Cada cômodo no seu ritmo.')+PV.casa(),
 estudos:()=>ban('estudos','Estudos','Sessões, revisões e provas.')+PV.estudos(),
 listas:()=>{if(liV==='ler')liV='niver';return ban('listas','Listas','Aniversários e listas livres.')+PV.listas()}};
@@ -164,9 +190,12 @@ const ALI={planner:'agenda',reflexao:'revisao',progresso:'evolucao'};
 const cartT=()=>CARDS.map(([k,n])=>`<button type="button" class="sw" role="switch" data-a="cdT" data-v="${k}" aria-checked="${verC(k)}"><span>${n}</span><i></i></button>`).join('');
 const menuT=()=>MENU.map(([,n,l])=>`<h3>${n}</h3>${l.map(([k,t])=>k==='ciclo'?sw('cyOn',t):`<button type="button" class="sw" role="switch" data-a="modT" data-v="${k}" aria-checked="${verM(k)}"><span>${t}</span><i></i></button>`).join('')}`).join('');
 /* Uma vez so: leva quem ja usava para o visual novo. Os registros nao mudam. */
-function visual(p){if(p.look===2)return p;return{...p,look:2,pal:'areia',cTone:'claro',mode:p.mode==='auto'?'claro':p.mode}}
+function visual(p){if(p.look===3)return p;return{...p,look:3,pal:!p.look||p.pal==='areia'?'grafite':p.pal,cTone:p.look?p.cTone:'claro',mode:p.mode==='escuro'?'escuro':'claro'}}
 
 const NA={
+agT(v,b){const n=+b.dataset.n,U=aguaU();aguaS(Math.abs(aguaV(day)-n*U)<1e-6?(n-1)*U:n*U)},agA(v){aguaS(aguaV(day)+v*aguaU())},
+agM(){ask('Meta de água',[['m','Meta do dia em litros','num',String(aguaM()).replace('.',','),'req','half'],['u','Copo ou garrafa, em ml','num',aguaU()*1000,'req']],o=>{if(!(o.m>=.25&&o.m<=8)||!(o.u>=50&&o.u<=2000)){toast('Use de 0,25 a 8 L e de 50 a 2000 ml');return false}const h=aguaH();if(h){h.target=o.m;h.step=o.u/1000}else P().aguaM=o.m;P().aguaU=o.u/1000;save();toast('Meta de água salva')})},
+mim(v,b){const d=mon(day).days[day]??={},l=d.mimo??=[],i=l.indexOf(v);if(i>=0)l.splice(i,1);else{l.push(v);atEl(b,8);navigator.vibrate?.(8)}saveDay(day);render()},
 qdF(){const b=fotosB(!S.main.boards.length);S.main.boards.unshift(b);boardId=b.id;save();render();toast('Quadro criado. Troque o que quiser.')},
 goM(v){close();go(v)},
 menu(){dlg(`<h2>Menu</h2><div class="mn0">${nb(['hoje','Hoje','sun'])}${MENU.map(([,n,l])=>{const v=l.filter(x=>verM(x[0]));return v.length?`<h3>${n}</h3>${v.map(nb).join('')}`:''}).join('')}<h3>Perfil</h3>${nb(['ajustes','Ajustes','sliders-horizontal'])}<button data-a="capaM">${ic('book')}<span>Ver capa</span></button></div>`)},
@@ -174,8 +203,6 @@ capaM(){close();cover()},
 grp(v){P().grp={...P().grp,[v]:P().grp?.[v]===false};save();render()},
 cdT(v){P().cd={...P().cd,[v]:!verC(v)};save();render()},
 hideV(){P().hideV=!P().hideV;save();render()},
-fotoT(v){fotoV=v;if(!fotoP(v))return fotoI.click();dlg(`<h2>Foto da faixa</h2><div class="row wrap gap"><button class="btn" data-a="fotoN">Escolher outra</button><button class="btn o" data-a="fotoO">Voltar à original</button></div>`)},
-fotoN(){close();fotoI.click()},fotoO(){const s=fotoP(fotoV);P().fot={...P().fot};delete P().fot[fotoV];drop(s);save();close();render()},
 hw(v,b){const h=H(v),k=b.dataset.n,on=!LG(k)[v]?.d;if(on&&h.type==='scale'){day=k;go('habitos');toast('Escolha uma nota de 1 a 5');return}setLog(h,k,on?(h.type==='num'?h.target:1):0);if(on){navigator.vibrate?.(8);atEl(b,7)}render()},
 djM(v){const k=add(day,+v);if(k>now())return;day=k;render()},djG(v){day=v;render();scrollTo(0,0)},
 ms(v){const m=VD().metas.find(x=>x.id===v);ask(m?'Editar meta':'Nova meta',[['n','O que você quer alcançar','text',m?.n,'req'],['h','Prazo','sel',m?.h||'ano',HZ,'half'],['k','Data, opcional','date',m?.k||''],['st','Passos, um por linha','area',(m?.st||[]).map(s=>s.t).join('\n'),1500],['star','É prioridade agora','sw',!!m?.star]],o=>{const old=m?.st||[];put('vida','metas',v,{...o,st:o.st.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,30).map(t=>({t,d:!!old.find(s=>s.t===t)?.d}))});toast('Meta salva')},m&&without('vida','metas',v,'Meta excluída'))},
@@ -187,7 +214,7 @@ alO(v){alO+=+v;render()},alC(){const o=clone(VD()),m=add(monday(now()),7*alO);le
 const NI={dj(v,e){(mon(day).days[day]??={})[v]=e.value;saveDay(day)},rv2(v,e){rvD(rvR(),1)[v]=e.value;save(rvP==='semana'?'main':'vida')},ml(v,e){const[k,r]=v.split(':');(VD().meal[k]??={})[r]=e.value;save('vida')}};
 PF.tqH=()=>{const e=$('#tqHi'),v=e.value.trim();if(!v)return;const d=dateIn(v),t=newTask(cap(d?d.rest:v)||cap(v),{due:d?.k||now()});T_().push(t);save('tarefas');e.value='';render();$('#tqHi').focus();if(t.due>now())toast('Tarefa para '+rel(t.due).toLowerCase())};
 PF.mqA=()=>{const e=$('#mqAi'),l=e.value.split(/[,;\n]/).map(s=>s.trim()).filter(Boolean).slice(0,60);if(!l.length)return;M_().push(...l.map(x=>newItem(x)));save('mercado');e.value='';toast(l.length>1?`${l.length} itens em Compras`:'Item em Compras')};
-const fotosB=(home=true)=>({id:uid(),title:'Minha vida em 2027',sub:'Leveza, presença e constância',layout:'masonry',home,season:'',items:[['mala','Viajar mais',.75],['lendo','Ler antes de dormir',.8],['pilates','Movimento com prazer',.8],['prato','Comida de verdade',.75],['piscina','Descanso sem culpa',.75],['cama','Manhãs sem pressa',.75],['mascara','Tempo para mim',1.4],['agenda','Semana organizada',.8]].map(([f,c,r])=>({id:uid(),s:'f:'+f,c,a:'',r}))});
+const fotosB=(home=true)=>({id:uid(),title:'Minha vida em 2027',sub:'Leveza, presença e constância',layout:'masonry',home,season:'',items:[['aviao','Conhecer Nova York',.66],['noite','Noites de cuidado',.66],['praia','Morar perto do mar',.66],['estudo','Estudar com foco',.66],['aeroporto','Viajar sozinha',.69],['hotel','Viajar com conforto',.66],['alongar','Manhãs leves',.68],['banho','Banho sem pressa',.68],['panqueca','Café da manhã especial',.68]].map(([f,c,r])=>({id:uid(),s:'f:'+f,c,a:'',r}))});
 function demoPainel(){
  S.main.boards.forEach(b=>b.home=false);S.main.boards.unshift(fotosB());
  const t=now(),m=monday(t),y=t.slice(0,4),x=(n,h,k,st,star)=>({id:uid(),n,h,k,star:!!star,p:0,ok:'',st:st.map(([a,d])=>({t:a,d:!!d}))});

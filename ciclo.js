@@ -2,7 +2,7 @@
 'use strict';
 const FL=[[1,'Escape'],[2,'Leve'],[3,'Moderado'],[4,'Intenso']],SY=[['colica','Cólica'],['cabeca','Dor de cabeça'],['inchaco','Inchaço'],['seios','Seios sensíveis'],['acne','Acne'],['cansaco','Cansaço'],['insonia','Insônia'],['ansiedade','Ansiedade'],['irritacao','Irritação'],['fome','Mais fome'],['costas','Dor nas costas'],['nausea','Náusea']],MU=[['seco','Seco'],['pegajoso','Pegajoso'],['cremoso','Cremoso'],['clara','Clara de ovo']];
 const GO=[['acompanhar','Acompanhar meu ciclo'],['engravidar','Tentando engravidar'],['hormonal','Uso contraceptivo hormonal']];
-const FA={men:['Menstruação','#8A6C65','Dias de sangramento. Calor local e movimento leve podem aliviar a cólica.'],fol:['Fase folicular','#E8DBD3','O corpo se prepara para ovular.'],fer:['Janela fértil','#B29389','Estimativa dos dias com maior chance de engravidar.'],lut:['Fase lútea','#D5BCAF','Vai da ovulação até a próxima menstruação. Sinais de TPM podem surgir aqui.'],res:['Entre menstruações','#E8DBD3','Com contraceptivo hormonal, o app não estima ovulação.']};
+const FA={men:['Menstruação','#DB8F9E','Dias de sangramento. Calor local e movimento leve podem aliviar a cólica.'],fol:['Fase folicular','#F5E1E5','O corpo se prepara para ovular.'],fer:['Janela fértil','#BBA7D1','Estimativa dos dias com maior chance de engravidar.'],lut:['Fase lútea','#EFC6CE','Vai da ovulação até a próxima menstruação. Sinais de TPM podem surgir aqui.'],res:['Entre menstruações','#F5E1E5','Com contraceptivo hormonal, o app não estima ovulação.']};
 const CY=()=>P().cy,flw=y=>y.flow||(y.cycle?3:0);
 function cyc(){
  const ds=Object.keys(S.m).sort().flatMap(m=>Object.keys(S.m[m].days).sort()).filter(k=>flw(DY(k))>=2),ps=[];
@@ -35,7 +35,7 @@ let cyK='',cyM='';
 const leg=()=>`<div class="lg">${(CY().goal==='hormonal'?['men','res']:['men','fol','fer','lut']).map(k=>`<span><i style="background:${FA[k][1]}"></i>${FA[k][0]}</span>`).join('')}</div>`;
 function cycCard(){
  if(!P().cyOn||!P().cyHome||day!==now())return'';const C=cyc(),i=cDay(now(),C),h=cHead(C,i);
- return`<button class="cc" data-a="go" data-v="ciclo">${ringM(now(),C)}<span><span class="m">Ciclo</span><b class="t">${esc(h[0])}</b><span class="m">${esc(h[1])}</span></span></button>`;
+ return`<button class="cc" data-a="go" data-v="ciclo">${ringM(now(),C)}<span><span class="m">Meu ciclo</span><b class="t">${esc(h[0])}</b><span class="m">${esc(h[1])}</span></span></button>`;
 }
 function V_ciclo(){
  const td=now(),k=cyK&&cyK<=td?cyK:td,C=cyc(),y=DY(k),i=cDay(k,C),h=cHead(C,cDay(td,C)),m=cyM||td.slice(0,7),f0=m+'-01',m0=monday(f0),n=Math.ceil((diff(m0,f0)+mEnd(m))/7)*7,G0=CY().goal,ft=G0==='engravidar';
@@ -45,7 +45,7 @@ function V_ciclo(){
  const top=Object.entries(sy).filter(x=>x[1].t>2).sort((a,b)=>b[1].t-a[1].t).slice(0,5).map(([s,o])=>{const p=Object.entries(o).filter(x=>x[0]!=='t').sort((a,b)=>b[1]-a[1])[0];return[SY.find(x=>x[0]===s)?.[1],p[0],p[1],o.t]}).filter(x=>x[0]);
  const al=[];if(C.u.length>=3){const a=C.len;if(a<24||a>38)al.push(`Seu ciclo médio é de ${a} dias. A faixa usual vai de 24 a 38.`);if(C.vr>9)al.push(`Seus ciclos variaram ${C.vr} dias. Até 9 é o esperado.`);if(C.per>8)al.push(`Seu sangramento dura ${C.per} dias em média. Até 8 é o esperado.`)}
  const st=i?i.st:'',bb=st?Array.from({length:Math.min(i.n+(k<td?Math.min(i.L-i.n,diff(k,td)):0),60)},(_,j)=>{const d=add(st,j),v=DY(d).bbt;return{v:v||null,l:String(j+1),t:fmt(d,{day:'numeric',month:'long'}),tv:v?nf(v)+' °C':''}}):[],bv=bb.filter(x=>x.v).map(x=>x.v),mxL=Math.max(1,...C.cs.slice(-6).map(c=>c.len));
- return`${ban('ciclo','Ciclo','Só você vê estes registros.',`<button class="btn" data-a="cyP">${ic('droplet')}Registrar período</button><button class="btn o" data-a="cySet">${ic('sliders-horizontal')}Preferências</button>`)}
+ return`${ban('ciclo','Meu ciclo','Seu corpo tem ritmo. Acompanhe com carinho.',`<button class="btn" data-a="cyP">${ic('droplet')}Registrar período</button><button class="btn o" data-a="cySet">${ic('sliders-horizontal')}Preferências</button>`)}
  <div class="cyg"><section class="cyr">${ringM(k,C,true)}${i?`<button class="btn o" id="rgp" data-a="rgP"></button>`:''}<h2>${esc(h[0])}</h2><p class="m">${esc(h[1])}</p>${leg()}</section>
  <section class="card g cyl"><div class="row sp"><button class="ib" data-a="cyD" data-v="${add(k,-1)}" aria-label="Dia anterior">${ic('chevron-left')}</button><div style="text-align:center"><h2>${k===td?'Hoje':esc(fmt(k,{weekday:'long',day:'numeric',month:'short'}).replace('.',''))}</h2><span class="m">${i?`Dia ${i.n}, ${FA[i.ph][0].toLowerCase()}`:'Sem previsão ainda'}</span></div><button class="ib" data-a="cyD" data-v="${add(k,1)}" ${k===td?'disabled':''} aria-label="Próximo dia">${ic('chevron-right')}</button></div>
  <div class="g" style="gap:8px"><h3>Fluxo</h3>${chips('cyF',FL,v=>flw(y)===v)}</div><div class="g" style="gap:8px"><h3>Sintomas</h3>${chips('cyS',SY,v=>(y.sym||[]).includes(v))}</div>

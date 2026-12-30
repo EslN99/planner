@@ -1,6 +1,7 @@
 // Dados fixos: paletas, areas, hábitos prontos e ilustracoes.
 const APP='Daily Planner'; // nome do app. Trocar aqui muda menu, capa e assinatura
 const PAL=[
+{id:'grafite',n:'Off white & Grafite',a:'#A3A19D',s:'#F4F3F0',d:'#2C2B2A'},
 {id:'areia',n:'Areia & Couro',a:'#A8927A',s:'#F5F0E8',d:'#4B3F36'},
 {id:'rose',n:'Rosé Quartzo',a:'#C98A8B',s:'#F6ECEC',d:'#5E2A33'},
 {id:'matcha',n:'Matcha & Sálvia',a:'#7E9680',s:'#EDF2ED',d:'#3B4A3D'},

@@ -4,7 +4,8 @@ PARTS.push('financas','saude','casa','estudos','listas');
 MODS.push(['financas','Finanças','wallet'],['saude','Saúde','stethoscope'],['casa','Casa','house'],['estudos','Estudos','graduation-cap'],['listas','Listas','list']);
 const plan0=newPlan;
 newPlan=()=>({...plan0(),financas:{cats:FC.map(c=>({...c})),tx:[]},saude:{ap:[],med:[],dep:[],tk:{}},casa:{rm:[],tk:[]},estudos:{sb:[],it:[]},listas:{bd:[],rd:[],ls:[]}});
-const FC=[['mor','Moradia','#B08D72'],['ali','Alimentação','#C47B64'],['tra','Transporte','#7D98A8'],['sau','Saúde e beleza','#C98A8B'],['laz','Lazer','#9B8FB5'],['ass','Assinaturas','#6F86A6'],['out','Outros','#A39A92'],['ren','Renda','#7E9680','in']].map(([id,n,c,t])=>({id,n,c,t:t||'out',lim:0}));
+const FC=[['mor','Moradia','#8E9CAD'],['ali','Alimentação','#E3A9B4'],['tra','Transporte','#9DBBCB'],['sau','Saúde e beleza','#D9B8D0'],['laz','Lazer','#B5A8CE'],['ass','Assinaturas','#A3A19D'],['out','Outros','#C9C7C3'],['ren','Renda','#A9BFA8','in']].map(([id,n,c,t])=>({id,n,c,t:t||'out',lim:0}));
+const CORES={'#B08D72': '#8E9CAD', '#C47B64': '#E3A9B4', '#7D98A8': '#9DBBCB', '#C98A8B': '#D9B8D0', '#9B8FB5': '#B5A8CE', '#6F86A6': '#A3A19D', '#A39A92': '#C9C7C3', '#7E9680': '#A9BFA8', '#5E9A8D': '#A6C7B9'};
 const G=p=>S.p[p],br=n=>P().hideV?'R$ ••••':Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const brIn=s=>{s=String(s??'').replace(/[^\d,.\-]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isFinite(n)?Math.round(n*100)/100:0};
 const inTx=n=>n?String(n).replace('.',','):'';
@@ -26,6 +27,7 @@ const sub=(a,cur,l)=>`<div class="scroll" style="margin-bottom:18px">${l.map(([k
 
 /* ---------- Meu Dinheiro ---------- */
 let fm='',fT='todos',imp=null;
+const suaves=()=>G('financas').cats.forEach(c=>{if(CORES[c.c])c.c=CORES[c.c]});
 const catO=id=>G('financas').cats.find(c=>c.id===id)||{n:'Sem categoria',c:'#A39A92',t:'out',lim:0};
 const mEnd=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
 function occs(m){const o=[];for(const t of G('financas').tx){if(!t.rec){if(t.due.slice(0,7)===m)o.push({t,k:t.due});continue}if(t.due.slice(0,7)>m)continue;for(let d=1;d<=mEnd(m);d++){const k=`${m}-${String(d).padStart(2,'0')}`;if((!t.end||k<t.end)&&onRec(t.due,t.rec,k))o.push({t,k})}}return o.map(x=>({...x,ok:x.t.paid?.[x.k]||''})).sort((a,b)=>a.k.localeCompare(b.k))}
@@ -34,7 +36,7 @@ const fin=m=>{const l=occs(m),i=x=>x.t.type==='in',e=sumF(l,i),s=sumF(l,x=>!i(x)
 const mAdd=(m,n)=>key(new Date(+m.slice(0,4),+m.slice(5,7)-1+n,1,12)).slice(0,7);
 const dueBills=n=>{if(!mOn('financas'))return[];const t=now(),z=add(t,n),m=t.slice(0,7);return[mAdd(m,-1),m,mAdd(m,1)].flatMap(occs).filter(x=>x.t.type==='out'&&!x.ok&&x.k<=z&&x.k>=add(t,-45))};
 const txRow=x=>{const late=!x.ok&&x.k<now()&&x.t.type==='out',c=catO(x.t.cat);return`<div class="hb tx"><button class="ck" data-a="txP" data-v="${x.t.id}" data-n="${x.k}" aria-pressed="${!!x.ok}" aria-label="${x.t.type==='in'?'Recebido':'Pago'}: ${esc(x.t.title)}"><i>${ic('check')}</i></button><button class="n" data-a="tx" data-v="${x.t.id}" data-n="${x.k}"><b>${esc(x.t.title)}</b><span class="m"><i class="dot0" style="background:${c.c}"></i>${esc(c.n)}, ${late?'em aberto desde ':''}${esc(fmt(x.k,{day:'numeric',month:'short'}).replace('.',''))}${x.t.rec?', recorrente':''}</span></button><b class="vl ${x.t.type}">${x.t.type==='in'?'+ ':''}${br(x.t.amt)}</b></div>`};
-PV.financas=()=>{
+PV.financas=()=>{suaves();
  const m=fm||(fm=now().slice(0,7)),f=fin(m),cur=m===now().slice(0,7),G0=G('financas'),l=f.l.filter(x=>fT==='todos'||(fT==='pend'?!x.ok:x.t.type===fT)),pend=f.l.filter(x=>x.t.type==='out'&&!x.ok),T=Math.max(f.e,f.s,1);
  const cats=G0.cats.filter(c=>c.t==='out').map(c=>({c,v:sumF(f.l,x=>x.t.type==='out'&&(x.t.cat||'out')===c.id)})).filter(x=>x.v||x.c.lim).sort((a,b)=>b.v-a.v),mx=Math.max(1,...cats.map(x=>x.c.lim||x.v));
  const h=Array.from({length:6},(_,i)=>{const k=mAdd(m,i-5),y=fin(k);return{k,e:y.e,s:y.s}}),hm=Math.max(1,...h.flatMap(x=>[x.e,x.s]));
@@ -169,7 +171,7 @@ fabX(v){fabR(false);const no={dataset:{}};
  if(v==='habit')return A.habit();A[v](undefined,no)}};
 addEventListener('keydown',e=>{if(fabO&&e.key==='Escape'){fabR(false);($('.fbt')||$('.mais'))?.focus()}});
 /* ---------- Pagina de Financas: metas, ritmo do mes e card em Hoje ---------- */
-const guaC=()=>{const l=G('financas').cats;if(!l.some(c=>c.id==='gua'))l.push({id:'gua',n:'Guardado',c:'#5E9A8D',t:'out',lim:0})};
+const guaC=()=>{const l=G('financas').cats;if(!l.some(c=>c.id==='gua'))l.push({id:'gua',n:'Guardado',c:'#A6C7B9',t:'out',lim:0})};
 function chGasto(m){
  const l=occs(m).filter(x=>x.t.type==='out'),n=mEnd(m),td=now(),pts=[];let a=0;for(let d=1;d<=n;d++){const k=`${m}-${String(d).padStart(2,'0')}`;a+=sumF(l,x=>x.k===k);pts.push({v:a,l:String(d),t:fmt(k,{day:'numeric',month:'long'})+(k>td?', previsto':''),tv:br(a)})}
  if(!a)return'';const pr1=mAdd(m,-1),b=sumF(occs(pr1),x=>x.t.type==='out'),mx=Math.max(a,b,1),st=10**Math.floor(Math.log10(mx)),top=Math.ceil(mx/st*2)/2*st,df=a-b;

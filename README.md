@@ -27,6 +27,7 @@ O endereço será `https://esln99.github.io/planner/`.
 | `estilo.css` | Base visual, temas claro e escuro |
 | `painel.css` | Visual do Daily Planner: capa, menu, faixas e tela Hoje |
 | `painel.js` | Capa, menu, tela Hoje, diário, metas, revisão, alimentação, autocuidado e leitura |
+| `google.js` | Google Agenda direto no site. Precisa do ID do cliente em `G_ID` |
 | `letras.js` | Letras da capa em vetor |
 | `fontes/` | Fontes dos títulos e licenças |
 | `fotos/` | Fotos das faixas e textura de couro |

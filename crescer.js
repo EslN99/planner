@@ -46,21 +46,22 @@ const GER={server_not_connected:'Conecte o Google Calendar no seu Claude e tente
 async function gPull(say){
  if(demo||GL.st==='load')return;GL.st='load';soft();
  try{
+  if(gWeb()){if(!say&&!gLive()){GL.st='';return}const ev=await gLer();if(demo)return;GL.ev=ev;GL.at=Date.now();GL.st='ok';GL.msg='';gCache(1);if(!P().gcal){P().gcal=true;save()}if(say)toast(`${ev.length} compromissos do Google`);if($('#dlg').open&&$('#gdl'))close();render();return}
   const m=window.claude?.use?await claude.use('mcp').catch(()=>null):null;if(!m)throw{code:'none'};
   const base={startTime:add(now(),-35)+'T00:00:00',endTime:add(now(),92)+'T00:00:00',pageSize:250,orderBy:'startTime'},l=[];let tk='';
   for(let i=0;i<4;i++){const r=await m.callTool(GSV,'list_events',tk?{...base,pageToken:tk}:base),p=r.payload||{};l.push(...(p.events||[]));tk=p.nextPageToken;if(!tk)break}
   if(demo)return;GL.ev=l.map(gMap).filter(Boolean);GL.at=Date.now();GL.st='ok';GL.msg='';if(!P().gcal){P().gcal=true;save()}if(say)toast(`${GL.ev.length} compromissos do Google`);
- }catch(e){GL.st='err';if(e?.code!=='none'&&!e?.retryable)GL.ev=[];GL.msg=e?.code==='none'?'A conexão direta só funciona dentro do Claude. Aqui, importe o arquivo .ics.':GER[e?.code]||'Não consegui ler a agenda agora. Tente de novo.';if(say)gDlg()}
+ }catch(e){if(gWeb()){GL.st='err';GL.msg=gErro(e?.code);render();if(say)gDlg();return}GL.st='err';if(e?.code!=='none'&&!e?.retryable)GL.ev=[];GL.msg=e?.code==='none'?'A conexão direta só funciona dentro do Claude. Aqui, importe o arquivo .ics.':GER[e?.code]||'Não consegui ler a agenda agora. Tente de novo.';if(say)gDlg()}
  if($('#dlg').open&&$('#gdl')&&GL.st==='ok')close();render();
 }
-const gAuto=()=>{if(ready&&!demo&&P().gcal&&!GL.st&&window.claude?.use)gPull()};
+const gAuto=()=>{if(ready&&!demo&&P().gcal&&!GL.st&&(window.claude?.use||gWeb()&&gLive()))gPull()};
 function gBar(){
  const n=icsL().length+(demo?0:GL.ev.length),t=demo?'Google Agenda, exemplo':GL.st==='load'?'Lendo o Google Agenda':GL.st==='err'&&P().gcal?'Google Agenda sem conexão':GL.at?`Google Agenda, lido às ${hmD(new Date(GL.at))}`:n?'Google Agenda importado':'';
  return`<div class="gb"><button class="lk" data-a="gSet">${ic('calendar-sync')}${t||'Conectar Google Agenda'}</button>${GL.at&&!demo?`<button class="ib" data-a="gPull" aria-label="Atualizar Google Agenda">${ic('refresh-cw')}</button>`:''}</div>`;
 }
 function gDlg(){
- const c=!!window.claude?.use,on=P().gcal||icsL().length;
- dlg(`<h2 id="gdl">Google Agenda</h2>${demo?'<p class="gap">Os compromissos em azul são um exemplo do que viria do seu Google. Crie o seu diário para trazer os reais.</p><button class="btn gap" data-a="leaveDemo">'+(bak?'Voltar ao meu':'Criar o meu')+'</button>':`${GL.msg?`<p class="gap"><b>${esc(GL.msg)}</b></p>`:''}${c?`<p class="gap">O app só lê seus compromissos. Eles não são copiados para o diário.</p><button class="btn gap" data-a="gPull" data-v="1">${ic('refresh-cw')}${P().gcal?'Ler de novo':'Conectar e ler'}</button>`:''}
+ const w=gWeb(),c=!!window.claude?.use||w,on=P().gcal||icsL().length;
+ dlg(`<h2 id="gdl">Google Agenda</h2>${demo?'<p class="gap">Os compromissos em azul são um exemplo do que viria do seu Google. Crie o seu diário para trazer os reais.</p><button class="btn gap" data-a="leaveDemo">'+(bak?'Voltar ao meu':'Criar o meu')+'</button>':`${GL.msg?`<p class="gap"><b>${esc(GL.msg)}</b></p>`:''}${c?`<p class="gap">${w?'Seus compromissos do Google aparecem aqui. Os que você criar no planner podem ir para lá também.':'O app só lê seus compromissos. Eles não são copiados para o diário.'}</p><button class="btn gap" data-a="gPull" data-v="1">${ic('refresh-cw')}${P().gcal?'Ler de novo':'Conectar e ler'}</button>`:''}
  <h3 style="margin-top:22px">Importar arquivo</h3><p class="m gap">No computador, abra o Google Agenda. Em Configurações, vá a Importar e exportar e baixe. Descompacte e escolha o arquivo .ics.</p><label class="drop gap" for="icf">${ic('file-up')}<b>Escolher arquivo .ics</b></label><input type="file" id="icf" data-c="icF" accept=".ics,text/calendar" class="vh"><p class="m gap">É uma cópia. Para atualizar, importe de novo.</p>${on?'<button class="btn o gap" data-a="gOff">Retirar o Google da agenda</button>':''}`}`);
 }
 const gOpen=id=>{
@@ -138,7 +139,7 @@ function rtDraw({x,W,st,T,pe,ink,ac,sf,dk,p}){
 const GA={
 faS(v){faS=v;render()},faM(v){faM=v;render()},
 faAdd(v){const[f,i]=v.split(':'),x=FSQ[f][1][i],h=newHabit({title:x[0],type:'bool',time:x[2],freq:{t:'fase',f},kw:[norm(x[0])]},x[1]),a=S.main.areas.find(a=>a.id===x[1]),on=a?.on;if(a)a.on=true;S.main.habits.push(h);save();render();toast('Hábito adicionado',()=>{S.main.habits=S.main.habits.filter(y=>y.id!==h.id);if(a)a.on=on;save();render()})},
-gSet(){gDlg()},gPull(v){gPull(true)},gOff(){const o=clone(S.p.agenda);delete S.p.agenda.ics;Object.assign(GL,{st:'',ev:[],at:0,msg:''});P().gcal=false;save();save('agenda');close();render();toast('Google retirado da agenda',icsL.length||o.ics?undoP('agenda',o):null)},
+gSet(){gDlg()},gPull(v){gPull(true)},gOff(){const o=clone(S.p.agenda);delete S.p.agenda.ics;Object.assign(GL,{st:'',ev:[],at:0,msg:''});gSair();P().gcal=false;save();save('agenda');close();render();toast('Google retirado da agenda',icsL.length||o.ics?undoP('agenda',o):null)},
 rtP(v){ST.p=v;render()},rtM(v){const k=ST.p==='semana'?'w':'mo',lim=ST.p==='semana'?-52:-12;ST[k]=Math.max(lim,Math.min(0,ST[k]+ +v));render()},rtX(v){const R=retro(),x=R.top.find(i=>i.id===v);ST.off[R.a+ST.p+v]=!rtInc(R,x);render()},rtA(){ST.as=!ST.as;render()}};
 /* Dados de exemplo */
 function demoCrescer(){

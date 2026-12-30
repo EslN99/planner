@@ -98,7 +98,7 @@ const WD=['D','S','T','Q','Q','S','S'],WN=['domingo','segunda','terça','quarta'
 
 /* Estado. S.main guarda perfil e hábitos. S.m guarda um bloco por mes. */
 const LS='meudiario:v1';
-const newMain=()=>({prefs:{look:2,name:'',pal:'areia',mode:'claro',tit:'serif',cyOn:true,cyHome:true,cy:{goal:'acompanhar',len:28,per:5},wallHome:true,coverMode:'always',mods:{agenda:true,tarefas:true,mercado:true},planHome:true,planOpen:true,dayA:'07:00',dayB:'22:00',cSub:'',cTone:'claro',group:'time'},areas:clone(AREAS),habits:[],seasons:[],boards:[],reviews:{}});
+const newMain=()=>({prefs:{look:3,name:'',pal:'grafite',mode:'claro',tit:'serif',cyOn:true,cyHome:true,cy:{goal:'acompanhar',len:28,per:5},wallHome:true,coverMode:'always',mods:{agenda:true,tarefas:true,mercado:true},planHome:true,planOpen:true,dayA:'07:00',dayB:'22:00',cSub:'',cTone:'claro',group:'time'},areas:clone(AREAS),habits:[],seasons:[],boards:[],reviews:{}});
 const newS=()=>({main:newMain(),m:{},at:{},p:newPlan()});
 let S=newS(),demo=false,ready=false;
 let view='hoje',day=now(),filter='todos',range=30,heatH='',heatD='',radar=false,boardId='',edit=null,lastPct=0,popId='',ob=null,draft='',lastToday=now();
@@ -154,7 +154,7 @@ const urls={};
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('meudiario',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const store=async(mode,fn)=>{const d=await idb();return new Promise((ok,no)=>{const r=fn(d.transaction('f',mode).objectStore('f'));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
 const src=s=>{
- if(!s)return'';if(s.startsWith('art:'))return art(s.slice(4),pal(),dark());if(s.startsWith('a:'))return'/_blob/'+s.slice(2);if(s.startsWith('f:'))return'fotos/'+s.slice(2)+'.webp';
+ if(!s)return'';if(s.startsWith('art:'))return art(s.slice(4),view==='autocuidado'?ROSA:pal(),dark());if(s.startsWith('a:'))return'/_blob/'+s.slice(2);if(s.startsWith('f:'))return'fotos/'+s.slice(2)+'.webp';
  if(urls[s])return urls[s];
  if(urls[s]===undefined){urls[s]='';store('readonly',o=>o.get(s)).then(b=>{if(!b)return;urls[s]=URL.createObjectURL(b);document.querySelectorAll(`img[data-s="${s}"]`).forEach(i=>i.src=urls[s])}).catch(()=>{})}
  return'';
@@ -266,7 +266,7 @@ habitos(){
  <div class="cols"><section><div class="row wrap sp gap"><div class="seg">${pr('group','time',P().group!=='area','Momento','')}${pr('group','area',P().group==='area','Área','')}</div><div class="scroll">${[['todos','Todos'],['pend','Pendentes'],['anc','Âncoras']].map(([k,n])=>pr('filter',k,filter===k,n)).join('')}</div></div>
  ${y.mode==='pausa'?`<div class="none"><h2>Dia de pausa</h2><p class="m">Sua consistência não muda. Descanse.</p><button class="btn o" data-a="mode" data-v="">Voltar ao dia normal</button></div>`:gs.filter(g=>g[3].length).map(([,n,i,hs])=>`<div class="grp"><h2>${ic(i)}${esc(n)}<small>${hs.filter(h=>LG(day)[h.id]?.d).length} de ${hs.length}</small></h2><div class="hs">${hs.map(hRow).join('')}</div></div>`).join('')||`<div class="none"><h2>${filter==='pend'&&live().length?'Nada pendente':'Nenhum hábito aqui'}</h2><button class="btn o" data-a="go" data-v="rituais">Ver hábitos</button></div>`}
  <div class="row wrap gap">${pr('mode','leve',y.mode==='leve',ic('feather')+'Dia leve')}${pr('mode','pausa',y.mode==='pausa',ic('leaf')+'Dia de pausa')}<button class="lk" data-a="go" data-v="rituais">Editar hábitos</button></div>${P().cyOn&&flw(y)>=2&&!y.mode?'<p class="m">Pouca energia? O dia leve mostra só as âncoras.</p>':''}</section>
- <aside class="side"> ${glass()}
+ <aside class="side"> ${aguaC()}
  <section class="card g"><h2>Como você está</h2><div>${Object.keys(NIV).map(lvRow).join('')}</div><button class="lk" data-a="go" data-v="diario">${ic('notebook-pen')}Escrever no diário</button></section>
  ${se?`<section class="g"><h2>${esc(se.title)}</h2><div class="bar"><i style="width:${(diff(se.start,td)+1)/se.days*100}%"></i></div><p class="m">Dia ${diff(se.start,td)+1} de ${se.days}. Foco em ${se.areas.map(a=>esc(areaN(a))).join(' e ')}.</p></section>`:''}
  ${faseCard()}
@@ -275,10 +275,10 @@ habitos(){
 },
 mural(){
  const bs=S.main.boards,b=bs.find(x=>x.id===boardId)||bs.find(x=>x.home)||bs[0];
- if(!b)return ban('mural','Quadro dos sonhos','Fotos do que você quer viver.')+`<div class="none"><div style="width:min(620px,100%)">${tpP('vida')}</div><p class="m">Monte do seu jeito: fotos, frases, fontes e camadas.</p><button class="btn" data-a="newBoard" data-v="">${ic('image-plus')}Criar meu quadro</button><button class="btn o" data-a="qdF">Usar fotos prontas</button></div>`;
+ if(!b)return ban('mural','Mural dos sonhos','Fotos do que você quer viver.')+`<div class="none"><div style="width:min(620px,100%)">${tpP('vida')}</div><p class="m">Monte do seu jeito: fotos, frases, fontes e camadas.</p><button class="btn" data-a="newBoard" data-v="">${ic('image-plus')}Criar meu mural</button><button class="btn o" data-a="qdF">Usar fotos prontas</button></div>`;
  boardId=b.id;
- return ban('mural','Quadro dos sonhos',b.title+(b.sub?'. '+b.sub:''),`<button class="btn" data-a="editBoard">${ic('pencil')}Editar quadro</button><button class="btn o" data-a="png">${ic('download')}Baixar</button>`)+`
- <div class="scroll" style="margin-bottom:20px">${bs.length>1?bs.map(x=>pr('board',x.id,x.id===b.id,esc(x.title))).join(''):''}<button class="chip" data-a="newBoard" data-v="">${ic('plus')}Novo quadro</button></div>
+ return ban('mural','Mural dos sonhos',b.title+(b.sub?'. '+b.sub:''),`<button class="btn" data-a="editBoard">${ic('pencil')}Editar mural</button><button class="btn o" data-a="png">${ic('download')}Baixar</button>`)+`
+ <div class="scroll" style="margin-bottom:20px">${bs.length>1?bs.map(x=>pr('board',x.id,x.id===b.id,esc(x.title))).join(''):''}<button class="chip" data-a="newBoard" data-v="">${ic('plus')}Novo mural</button></div>
  ${b.cv?`<div class="${b.cv.h>b.cv.w?'vert':''}">${cvView(b)}</div>`:wall(b)}`;
 },
 evolucao(){
@@ -436,7 +436,7 @@ let bak=null,hotD=false;
 function startDemo(){
  if(ready&&!demo){for(const k in pend){clearTimeout(pend[k]);push(k)}bak=S}
  demo=true;S=newS();const m=S.main,t=now();let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
- Object.assign(m.prefs,{name:'Sofia',look:2});
+ Object.assign(m.prefs,{name:'Sofia',look:3});
  const pk=[['pele',0,.92],['pele',1,.8],['pele',2,.86],['corpo',0,.55],['corpo',2,.6],['agua',0,.74],['agua',1,.62],['sono',0,.5],['sono',1,.9],['mente',0,.58],['casa',0,.88],['foco',0,.24]];
  m.habits=pk.map(([a,i])=>({...newHabit(PRE[a][i],a),start:add(t,-170)}));m.areas.forEach(a=>a.on=pk.some(p=>p[0]===a.id));
  for(let i=170;i>=0;i--){const k=add(t,-i),mo=mon(k),l=mo.logs[k]={},up=.72+.28*(1-i/170)+(rnd()-.5)*.35;if(i&&rnd()<.03){mo.days[k]={mode:'pausa'};continue}
@@ -504,7 +504,7 @@ async exp(v){let t;if(v==='json')t=JSON.stringify({main:S.main,meses:S.m,planner
  try{await downloads.save({filename:'meu-diario.'+v,data:new Blob([t],{type:v==='json'?'application/json':'text/csv'})})}catch(e){if(e?.code!=='declined')toast('Não deu para baixar agora')}},
 wipe(){if(demo)return A.leaveDemo();sure('Apagar tudo?','Hábitos, histórico, notas e fotos somem. Não dá para desfazer.','Apagar tudo',async()=>{
  Object.values(pend).forEach(clearTimeout);const ks=['main',...PARTS,...Object.keys(S.m)];photos().forEach(i=>drop(i.s));Object.values(P().fot||{}).forEach(drop);let ok=true;if(db&&user)for(const k of ks)await db.doc(`data/users/${user}/${k}`).delete().catch(()=>ok=false);
- try{localStorage.removeItem(LS);localStorage.removeItem('md:capa')}catch{}ready=false;S=newS();ob=null;view='hoje';onboard();toast(ok?'Tudo apagado':'Parte ficou na nuvem. Tente de novo.')})}
+ try{localStorage.removeItem(LS);localStorage.removeItem('md:capa')}catch{}gSair();ready=false;S=newS();ob=null;view='hoje';onboard();toast(ok?'Tudo apagado':'Parte ficou na nuvem. Tente de novo.')})}
 };
 Object.assign(V,VN);V.ciclo=V_ciclo;V.financas=V_fin;V.resumo=V_resumo;
 Object.assign(A,PA,VA,CYA,CA,FAA,MOA,RSA,GA,NA);
