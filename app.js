@@ -509,13 +509,13 @@ wipe(){if(demo)return A.leaveDemo();sure('Apagar tudo?','Hábitos, histórico, n
  try{localStorage.removeItem(LS);localStorage.removeItem('md:capa')}catch{}gSair();ready=false;S=newS();ob=null;view='hoje';onboard();toast(ok?'Tudo apagado':'Parte ficou na nuvem. Tente de novo.')})}
 };
 Object.assign(V,VN);V.ciclo=V_ciclo;V.financas=V_fin;V.resumo=V_resumo;
-Object.assign(A,PA,VA,CYA,CA,FAA,MOA,RSA,GA,NA);
+Object.assign(A,PA,VA,CYA,CA,FAA,RSA,GA,NA);
 const pv=()=>{const e=$('#pv');if(e)e.innerHTML=book()};
 const I={
 none(){},plT(v,e){revw.plan[v].title=e.value},
 pref(v,e){P()[v]=e.value;if(!ob)save();pv()},note(v,e){(mon(day).days[day]??={}).note=e.value;saveDay(day)},rev(v,e){(S.main.reviews[monday(now())]??={})[v]=e.value;save()},
 draft(v,e){draft=e.value},bTitle(v,e){edit.title=e.value},bSub(v,e){edit.sub=e.value},pCap(v,e){edit.items.find(i=>i.id===v).c=e.value},
-rvV(v,e){revw.items[v].v=num(e.value)},obT(v,e){ob.txt=e.value},obG(v,e){const n=num(e.value);if(n)ob.kit[v].target=n},...CYI,...CVI,...MOI,...NI};
+rvV(v,e){revw.items[v].v=num(e.value)},obT(v,e){ob.txt=e.value},obG(v,e){const n=num(e.value);if(n)ob.kit[v].target=n},...CYI,...CVI,...NI};
 const C={heatH(v,e){heatH=e.value;render()},bSeason(v,e){edit.season=e.value},pArea(v,e){edit.items.find(i=>i.id===v).a=e.value},rvS(v,e){revw.items[v].v=+e.value},...PC,...CYC,...CVC,icF};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('input',e=>{const b=e.target;if(b.dataset?.i)I[b.dataset.i](b.dataset.v,b)});

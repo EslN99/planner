@@ -36,7 +36,6 @@ O endereço será `https://esln99.github.io/planner/`.
 | `planner.js` | Agenda, tarefas, mercado e leitura de frases |
 | `gestao.js` | Finanças, saúde, casa, estudos e listas |
 | `ciclo.js` | Registro e previsões do ciclo |
-| `movimento.js` | Animações do ciclo |
 | `canvas.js` | Mural livre e exportação em PNG e PDF |
 | `resumo.js` | Resumo do dia e imagem para o Instagram |
 | `crescer.js` | Rituais por fase, Google Agenda e retrospectiva |
