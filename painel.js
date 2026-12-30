@@ -48,8 +48,8 @@ fotoI.onchange=async()=>{const f=fotoI.files[0],v=fotoV;fotoI.value='';if(!f||!v
 
 /* ---------- Capa ---------- */
 function capaC(o={}){
- const f={...P(),...o},p=PAL.find(x=>x.id===f.pal)||PAL[0],t=f.cTone;
- return t==='profundo'?[mix(p.d,'#2A221D',.25),mix(p.s,'#FFFFFF',.2),p]:t==='medio'?[mix(p.a,p.s,.42),mix(p.d,'#1E1814',.3),p]:[mix(p.s,p.a,.2),mix(p.d,'#2A221D',.2),p];
+ const f={...P(),...o},p=PAL.find(x=>x.id===f.pal)||PAL[0],t=f.cTone,a=p.id==='areia';
+ return t==='profundo'?[a?'#4A4039':mix(p.d,'#2A221D',.2),a?'#E4DDD5':mix(p.s,'#FFFFFF',.2)]:t==='medio'?[a?'#C3B6A7':mix(p.a,p.s,.45),a?'#453B34':mix(p.d,'#1E1814',.2)]:[a?'#DAD4CF':mix(p.s,p.a,.14),a?'#574C44':mix(p.d,'#574C44',.3)];
 }
 /* Versao pequena, para o perfil e o primeiro acesso */
 function book(o={}){const f={...P(),...o},[b,i]=capaC(o);return`<span class="bkn" style="--cb:${b};--ci:${i}"><span class="bkI"><span class="ls"></span>${letra('ret')}${f.name?`<span class="nm">${esc(f.name)}</span>`:''}</span></span>`}
@@ -57,8 +57,8 @@ const TON2=[['claro','Creme'],['medio','Areia'],['profundo','Café']];
 const coverPick=()=>`<div class="covs c3">${TON2.map(([k,n])=>pr('setP','cTone='+k,P().cTone===k,book({cTone:k})+n,'')).join('')}</div>`;
 const anoC=()=>{const d=new Date();return d.getFullYear()+(d.getMonth()===11?1:0)};
 function capaH(){
- const[b,i]=capaC();
- return`<div class="cap0" role="button" tabindex="0" aria-label="Daily Planner. Abrir" style="--cb:${b};--ci:${i}"><span class="ls"></span><span class="lz"></span><svg class="cst" aria-hidden="true"><rect width="100%" height="100%" rx="12"/></svg>${letra('ret').replace('<svg','<svg preserveAspectRatio="none"')}${letra('pai')}<div class="cpF"><span class="cpA">${anoC()}</span><span class="cpN">${P().cSub?`<em>${esc(P().cSub)}</em>`:''}${P().name?`<b>${esc(P().name)}</b>`:''}</span><span class="cpH">Toque para abrir</span></div></div>`;
+ const[b,i]=capaC(),n=P().name.trim();
+ return`<div class="cap0" role="button" tabindex="0" aria-label="Daily Planner. Abrir" style="--cb:${b};--ci:${i}"><span class="ls"></span>${letra('ret').replace('<svg','<svg preserveAspectRatio="none"')}${letra('pai')}<div class="cpF"><em>${esc(P().cSub||(n?'Planner de '+n:'Planner pessoal'))}</em><span>${anoC()}</span><i aria-hidden="true">${esc((n[0]||'D').toUpperCase())}</i></div></div>`;
 }
 
 /* ---------- Hoje ---------- */
