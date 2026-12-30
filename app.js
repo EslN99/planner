@@ -316,16 +316,18 @@ ajustes(){
  <section><h2>Capa</h2>${coverPick()}<label>Dedicatória<input id="cs" data-i="pref" data-v="cSub" value="${esc(p.cSub)}" maxlength="60" placeholder="Opcional"></label>
  <div class="g" style="gap:8px"><span class="m">Mostrar a capa</span><div class="row wrap">${[['always','Sempre ao abrir'],['session','1x por sessão'],['day','1x por dia']].map(([k,n])=>pr('setP','coverMode='+k,p.coverMode===k,n)).join('')}</div></div></section>
  <section><h2>Cores e letras</h2>${palPick()}<div class="row wrap">${[['auto','Automático'],['claro','Claro'],['escuro','Escuro']].map(([k,n])=>pr('setP','mode='+k,p.mode===k,n)).join('')}</div><div class="row wrap">${[['serif','Títulos editoriais'],['sans','Títulos minimalistas']].map(([k,n])=>pr('setP','tit='+k,p.tit===k,n)).join('')}</div></section>
- <section><h2>Tela Hoje</h2><p class="m">Deixe só os cartões que você usa.</p>${cartT()}</section>
+ <section><h2>Tela Hoje</h2><p class="m">Arraste para mudar a ordem. Desligue o que você não usa.</p>${cartT()}</section>
  <section><h2>Menu</h2><p class="m">Esconder não apaga os registros.</p>${menuT()}${mOn('agenda')?`<div class="row"><label style="flex:1">Seu dia começa<input id="da" type="time" data-c="dayAB" data-v="dayA" value="${p.dayA}"></label><label style="flex:1">Seu dia termina<input id="db" type="time" data-c="dayAB" data-v="dayB" value="${p.dayB}"></label></div>`:''}</section>
- <section><h2>Seus dados</h2><p class="m">${demo?'Modo de exemplo. Nada é salvo.':cloud?'Salvo na sua conta. O que você escreve só você lê.':'Salvo só neste aparelho.'}</p><div class="row wrap">${downloads?`<button class="btn o" data-a="exp" data-v="json">${ic('download')}JSON</button><button class="btn o" data-a="exp" data-v="csv">${ic('download')}CSV</button>`:''}${demo?'':'<button class="btn o" data-a="demo">Ver com dados de exemplo</button>'}<button class="btn o" data-a="wipe">Apagar tudo</button></div><div class="row"><claude-share></claude-share><claude-comment></claude-comment></div></section>
+ <section><h2>Seus dados</h2><p class="m">${demo?'Modo de exemplo. Nada é salvo.':cloud?'Salvo na sua conta. O que você escreve só você lê.':'Salvo só neste aparelho.'}</p><div class="row wrap">${downloads?`<button class="btn o" data-a="exp" data-v="json">${ic('download')}JSON</button><button class="btn o" data-a="exp" data-v="csv">${ic('download')}CSV</button>`:''}${demo?'':'<button class="btn o" data-a="demo">Ver com dados de exemplo</button><button class="btn o" data-a="volta">Restaurar backup</button>'}<button class="btn o" data-a="wipe">Apagar tudo</button></div><div class="row"><claude-share></claude-share><claude-comment></claude-comment></div></section>
  </div><div class="pv" id="pv">${book()}</div></div>`;
 }};
 const palPick=()=>`<div class="pals">${PAL.map(x=>pr('setP','pal='+x.id,P().pal===x.id,`<i style="background:linear-gradient(135deg,${x.s} 0 33%,${x.a} 33% 67%,${x.d} 67%)"></i>${x.n}`,'')).join('')}</div>`;
 function wall(b){
  if(!b.items.length)return'<p class="m">Nenhuma foto ainda.</p>';
  const fig=(i,st)=>{const n=b.items.indexOf(i);return`<figure style="${st}"><button data-a="photo" data-v="${i.id}" aria-label="${esc(i.c||'Ver foto '+(n+1))}">${img(i.s,i.c)}</button>${edit?`<div class="ed"><button class="ib" data-a="mv" data-v="${i.id}" data-n="-1" aria-label="Mover antes" ${n?'':'disabled'}>${ic('chevron-left')}</button><button class="ib" data-a="rm" data-v="${i.id}" aria-label="Remover foto">${ic('trash-2')}</button><button class="ib" data-a="mv" data-v="${i.id}" data-n="1" aria-label="Mover depois" ${n<b.items.length-1?'':'disabled'}>${ic('chevron-right')}</button></div>`:''}</figure>`};
- if(b.layout==='masonry')return`<div class="wall masonry">${masonry(b.items,innerWidth<620?2:innerWidth<1100?3:4).map(c=>`<div>${c.map(i=>fig(i,`aspect-ratio:${i.r}`)).join('')}</div>`).join('')}</div>`;
+ if(b.layout==='masonry'){ // colunas sempre fecham juntas: o mural e um retangulo completo
+  const n=innerWidth<620?2:innerWidth<1100?3:4,cs=masonry(b.items,b.items.length%n&&b.items.length%(n-1)===0&&n>2?n-1:n),alt=cs.reduce((t,c)=>t+c.reduce((s,i)=>s+1/i.r,0),0)/cs.length;
+  return`<div class="wall masonry cheio" style="aspect-ratio:${cs.length}/${alt.toFixed(3)}">${cs.map(c=>`<div>${c.map(i=>fig(i,`flex:${(1/i.r).toFixed(3)} 1 0`)).join('')}</div>`).join('')}</div>`}
  return`<div class="wall ${b.layout}">${rows(b).map(r=>{const s=r.reduce((t,i)=>t+(b.layout==='grid'?1:i.r),0);return`<div class="r">${r.map(i=>fig(i,b.layout==='grid'?`flex:1 1 0;aspect-ratio:${r.length>1?r.length===3?1:1.5:2}`:`flex:${i.r/s} 1 0;aspect-ratio:${i.r}`)).join('')}</div>`}).join('')}</div>`;
 }
 const masonry=(it,n)=>{n=Math.min(n,it.length);const c=Array.from({length:n},()=>[]),h=Array(n).fill(0);for(const i of it){const m=h.indexOf(Math.min(...h));c[m].push(i);h[m]+=1/i.r}return c};
@@ -346,7 +348,7 @@ function render(){
  if(!ready)return;phReset();theme();$('#v').dataset.view=view;$('#v').classList.toggle('in',fresh);fresh=false;const pid=popId;const a=document.activeElement,id=a?.id,fa=a?.dataset?.a,fv=a?.dataset?.v,fn=a?.dataset?.n,inV=$('#v').contains(a);
  $('#nav').innerHTML=navH();
  fabR(false);
- $('#v').innerHTML=(demo?`<div class="demo"><span>Você está vendo dados de exemplo.</span><button class="lk" data-a="leaveDemo">${bak?'Voltar ao meu':'Criar o meu'}</button></div>`:'')+V[view]();
+ $('#v').innerHTML=(demo?`<div class="demo"><span>Você está vendo dados de exemplo.</span><button class="lk" data-a="leaveDemo">${bak?'Voltar ao meu':'Criar o meu'}</button></div>`:'')+V[view]()+pager();
  popId='';alive(pid);const g=$('#rg');if(g){lastPct=+g.dataset.p;requestAnimationFrame(()=>view!=='hoje'&&requestAnimationFrame(()=>g.setAttribute('stroke-dashoffset',289*(1-lastPct))))}
  if(inV)(id?document.getElementById(id):fa&&[...$('#v').querySelectorAll(`[data-a="${fa}"]`)].find(b=>b.dataset.v===fv&&b.dataset.n===fn))?.focus({preventScroll:true});
 }
