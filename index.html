@@ -2,12 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Meu Diário</title>
-<meta name="claude:search" content="Aplicativo de hábitos e autocuidado em português, com capa de livro que se abre ao entrar. A pessoa marca rituais com um toque ou escreve o dia em uma frase, organiza agenda, tarefas, mercado, finanças, saúde, casa, estudos e listas, acompanha o ciclo menstrual, monta um mural livre com fotos e frases que sai em PNG ou PDF e acompanha a consistência em um mapa de calor. Visual editorial suave, claro ou escuro, oito paletas e quatro estilos de capa. Também conhecido como habit tracker, diário de hábitos ou planner digital.">
+<title>Daily Planner</title>
+<meta name="description" content="Daily Planner: agenda, tarefas, hábitos, diário, metas, finanças e bem estar em um só lugar.">
+<meta name="theme-color" content="#E6DDD0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Planner">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=Gilda+Display&family=Pinyon+Script&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="estilo.css">
+<link rel="preload" href="fontes/planner-didone.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="stylesheet" href="painel.css?v=2">
 </head>
 <body>
 <div id="app" hidden>
@@ -15,21 +20,23 @@
   <main id="v" tabindex="-1"></main>
   <div id="fab"></div>
 </div>
-<div id="start"><p class="wait">Abrindo seu diário</p></div>
+<div id="start"><p class="wait">Abrindo seu planner</p></div>
 <div id="cover" hidden></div>
 <div id="ced" hidden></div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="files" accept="image/jpeg,image/png,image/webp" multiple hidden>
-<script src="dados.js"></script>
-<script src="vida.js"></script>
-<script src="planner.js"></script>
-<script src="gestao.js"></script>
-<script src="ciclo.js"></script>
-<script src="movimento.js"></script>
-<script src="canvas.js"></script>
-<script src="resumo.js"></script>
-<script src="crescer.js"></script>
-<script src="app.js"></script>
+<script src="dados.js?v=2"></script>
+<script src="vida.js?v=2"></script>
+<script src="planner.js?v=2"></script>
+<script src="gestao.js?v=2"></script>
+<script src="ciclo.js?v=2"></script>
+<script src="movimento.js?v=2"></script>
+<script src="canvas.js?v=2"></script>
+<script src="resumo.js?v=2"></script>
+<script src="crescer.js?v=2"></script>
+<script src="letras.js?v=2"></script>
+<script src="painel.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

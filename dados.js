@@ -1,6 +1,7 @@
-// Dados fixos: paletas, areas, rituais prontos e ilustracoes.
-const APP='Meu Diário'; // nome do app. Trocar aqui muda menu, capa e assinatura
+// Dados fixos: paletas, areas, hábitos prontos e ilustracoes.
+const APP='Daily Planner'; // nome do app. Trocar aqui muda menu, capa e assinatura
 const PAL=[
+{id:'areia',n:'Areia & Couro',a:'#A8927A',s:'#F5F0E8',d:'#4B3F36'},
 {id:'rose',n:'Rosé Quartzo',a:'#C98A8B',s:'#F6ECEC',d:'#5E2A33'},
 {id:'matcha',n:'Matcha & Sálvia',a:'#7E9680',s:'#EDF2ED',d:'#3B4A3D'},
 {id:'latte',n:'Latte Quente',a:'#B08D72',s:'#F4EDE6',d:'#5A4030'},
@@ -9,8 +10,6 @@ const PAL=[
 {id:'blush',n:'Blush Pêssego',a:'#D49582',s:'#F9EFEA',d:'#74453A'},
 {id:'nevoa',n:'Azul Névoa',a:'#7D98A8',s:'#ECF1F4',d:'#34495A'},
 {id:'espresso',n:'Espresso Minimal',a:'#5C4E46',s:'#F0ECE9',d:'#2F2723'}];
-const STY=[['lisa','Lisa com elástico'],['listras','Listrada'],['poa','Poá'],['floral','Floral']];
-const TON=[['claro','Claro'],['medio','Médio'],['profundo','Profundo']];
 const MOM=[['manha','Manhã','sunrise'],['tarde','Tarde','sun'],['noite','Noite','moon'],['livre','Livre','leaf']];
 const TYP=[['bool','Feito ou não'],['num','Com meta'],['scale','Escala de 1 a 5'],['avoid','Pausa ou evitar']];
 const AREAS=[
@@ -31,7 +30,7 @@ mente:[h('Escrever no diário','bool','noite',{kw:['diario','journaling','escrev
 casa:[h('Arrumar a cama','bool','manha',{kw:['cama']}),h('Reset de 10 minutos','bool','noite',{kw:['reset','arrumei a casa','organizei']}),h('Trocar a fronha','bool','livre',{freq:wk(1),kw:['fronha']})],
 foco:[h('Leitura','num','noite',{target:20,unit:'min',step:5,kw:['leitura','li ','lendo']}),h('Bloco de foco','num','tarde',{target:2,unit:'blocos',step:1,kw:['foco','estudei']}),h('Praticar idioma','num','livre',{target:15,unit:'min',step:5,freq:wk(3),kw:['idioma','ingles','espanhol','frances']})],
 social:[h('Tempo com quem amo','bool','livre',{freq:wk(2),kw:['amiga','familia','amigos']}),h('Registrar gastos','bool','noite',{kw:['gastos']}),h('Dia sem compra por impulso','avoid','livre',{kw:['impulso','nao comprei']})]};
-const PACK=[['Ritual Skincare Básico','pele',[0,1,2]],['Rotina Noturna Leve','sono',[0,3,1]],['Hidratação','agua',[0,1]],['Corpo em Movimento','corpo',[0,1,2]],['Casa em Calma','casa',[0,1,2]],['Mente Leve','mente',[0,1,2]]];
+const PACK=[['Skincare Básico','pele',[0,1,2]],['Rotina Noturna Leve','sono',[0,3,1]],['Hidratação','agua',[0,1]],['Corpo em Movimento','corpo',[0,1,2]],['Casa em Calma','casa',[0,1,2]],['Mente Leve','mente',[0,1,2]]];
 const NIV={mood:['Humor',['Difícil','Baixo','Ok','Bom','Ótimo']],energy:['Energia',['Muito baixa','Baixa','Média','Boa','Alta']],skin:['Pele',['Sensível','Irritada','Normal','Boa','Radiante']],sleep:['Sono',['Péssimo','Ruim','Ok','Bom','Ótimo']]};
 const QST=['Como me senti nesta semana?','O que funcionou bem?','O que quero simplificar?','Do que me orgulho?'];
 

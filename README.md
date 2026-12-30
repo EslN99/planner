@@ -1,6 +1,6 @@
-# Meu Diário
+# Daily Planner
 
-Planner e diário de hábitos em português, com capa de livro, mural livre, finanças e acompanhamento do ciclo.
+Planner em português, com capa em tela cheia, painel do dia, agenda, hábitos, diário, metas, finanças e bem estar.
 Feito em HTML, CSS e JavaScript puros. Não precisa de build.
 
 ## Rodar no computador
@@ -24,7 +24,12 @@ O endereço será `https://esln99.github.io/planner/`.
 | Arquivo | O que tem |
 | --- | --- |
 | `index.html` | Estrutura da página |
-| `estilo.css` | Visual, temas claro e escuro |
+| `estilo.css` | Base visual, temas claro e escuro |
+| `painel.css` | Visual do Daily Planner: capa, menu, faixas e tela Hoje |
+| `painel.js` | Capa, menu, tela Hoje, diário, metas, revisão, alimentação, autocuidado e leitura |
+| `letras.js` | Letras da capa em vetor |
+| `fontes/` | Fontes dos títulos e licenças |
+| `fotos/` | Fotos das faixas e textura de couro |
 | `dados.js` | Paletas, áreas, rituais prontos e ilustrações |
 | `vida.js` | Gráficos, movimento e ideias do dia |
 | `planner.js` | Agenda, tarefas, mercado e leitura de frases |

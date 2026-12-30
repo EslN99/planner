@@ -1,27 +1,27 @@
 // Resumo do dia e imagem para compartilhar. Carrega depois de canvas.js.
 'use strict';
 const ST={f:'story',bg:'clara',ph:0,nm:true,off:{},blob:null,run:0};
-const SF={story:[1080,1920,'Story'],post:[1080,1350,'Post']},SB={clara:'Clara',profunda:'Profunda',foto:'Foto do mural'};
-/* Metas do dia: rituais e tarefas. Ciclo, remedios e dinheiro nunca entram. */
+const SF={story:[1080,1920,'Story'],post:[1080,1350,'Post']},SB={clara:'Clara',profunda:'Profunda',foto:'Foto do quadro'};
+/* Metas do dia: hábitos e tarefas. Ciclo, remedios e dinheiro nunca entram. */
 function metasDia(k){
  const s=dayStat(k),l=LG(k),rit=S.main.habits.filter(h=>l[h.id]?.d&&areaOn(h.area)).map(h=>({id:h.id,t:h.title+(h.type==='num'?`, ${nf(l[h.id].v)} ${h.unit}`:''),g:'r',priv:h.area==='saude'||h.freq.t==='fase'})),on=mOn('tarefas'),td=on?T_().filter(t=>t.done===k&&!t.bill):[],ab=on&&k===now()?open_().filter(t=>!t.bill&&t.due&&t.due<=k).length:0;
  return{rest:s.rest,l:[...rit,...td.map(t=>({id:t.id,t:t.title,g:'t'}))],d:s.d+td.length,t:s.t+td.length+ab,rit:s.d,tar:td.length};
 }
 const inc=(k,x)=>ST.off[k+x.id]??!x.priv;
-const fraseDia=m=>m.rest?'Descansar também conta':m.t&&m.d>=m.t?'Dia completo, com carinho':m.d/m.t>=.5?'Pequenos rituais somam':'Um passo já conta';
+const fraseDia=m=>m.rest?'Descansar também conta':m.t&&m.d>=m.t?'Dia completo, com carinho':m.d/m.t>=.5?'Pequenos hábitos somam':'Um passo já conta';
 function rsPanel(ok){
  return`<section class="rsp"><canvas id="rsc" class="${ST.f}" role="img" aria-label="Prévia da imagem com o resumo"></canvas><button class="btn" id="rss" data-a="rsS" disabled>${ic('share-2')}Compartilhar no Instagram</button><button class="btn o" data-a="rsB" ${ok?'':'disabled'}>${ic('download')}Baixar imagem</button>
- <div class="row wrap" style="justify-content:center">${Object.entries(SF).map(([v,f])=>pr('rsF',v,ST.f===v,f[2])).join('')}</div><div class="row wrap" style="justify-content:center">${Object.entries(SB).filter(([v])=>v!=='foto'||photos().length).map(([v,n])=>pr('rsG',v,ST.bg===v,n)).join('')}${ST.bg==='foto'&&photos().length>1?`<button class="lk" data-a="rsN">Trocar foto</button>`:''}</div><div class="g" style="gap:0;width:min(100%,330px)"><button class="sw" role="switch" data-a="rsM" aria-checked="${ST.nm}"><span>Mostrar meu nome</span><i></i></button><button class="sw" role="switch" data-a="rtA" aria-checked="${ST.as}"><span>Assinatura do app</span><i></i></button></div><p class="m">Ciclo, remédios e finanças não aparecem. Rituais de saúde e de fase começam desmarcados.</p></section></div>`;
+ <div class="row wrap" style="justify-content:center">${Object.entries(SF).map(([v,f])=>pr('rsF',v,ST.f===v,f[2])).join('')}</div><div class="row wrap" style="justify-content:center">${Object.entries(SB).filter(([v])=>v!=='foto'||photos().length).map(([v,n])=>pr('rsG',v,ST.bg===v,n)).join('')}${ST.bg==='foto'&&photos().length>1?`<button class="lk" data-a="rsN">Trocar foto</button>`:''}</div><div class="g" style="gap:0;width:min(100%,330px)"><button class="sw" role="switch" data-a="rsM" aria-checked="${ST.nm}"><span>Mostrar meu nome</span><i></i></button><button class="sw" role="switch" data-a="rtA" aria-checked="${ST.as}"><span>Assinatura do app</span><i></i></button></div><p class="m">Ciclo, remédios e finanças não aparecem. Hábitos de saúde e de fase começam desmarcados.</p></section></div>`;
 }
 const rsSeg=()=>`<div class="seg" role="group" aria-label="Período">${[['dia','Dia'],['semana','Semana'],['mes','Mês']].map(([k,n])=>pr('rtP',k,ST.p===k,n,'')).join('')}</div>`;
 const rsTop=(h,s,a,fim)=>`${tabH()}<header class="top rst"><div><h1>${h}</h1><p class="m">${esc(s)}</p></div><div class="row wrap">${rsSeg()}<div class="row" style="gap:2px"><button class="ib" data-a="${a}" data-v="-1" aria-label="Anterior">${ic('chevron-left')}</button><button class="ib" data-a="${a}" data-v="1" ${fim?'disabled':''} aria-label="Próximo">${ic('chevron-right')}</button></div></div></header>`;
 function V_resumo(){
  if(ST.p!=='dia'){const R=retro();return rsTop(ST.p==='semana'?'Sua semana':'Seu mês',rtT(R.a,R.z),'rtM',R.o===0)+`<div class="rsg">${rtBody(R)}`+rsPanel(R.feitos)}
  const k=day,m=metasDia(k),td=now(),p=m.t?m.d/m.t:0,ok=m.l.length||m.rest;
- return rsTop('Resumo do dia',fmt(k,{weekday:'long',day:'numeric',month:'long'}),'rsD',k===td)+`<div class="rsg"><section class="g" style="gap:22px;align-content:start"><div class="rsn"><b>${m.rest?'Pausa':`${m.d} de ${m.t}`}</b><span>${m.rest?'Hoje foi dia de descansar':'metas batidas'}</span><div class="bar"><i style="width:${m.rest?100:p*100}%"></i></div><p class="m">${m.rit} ${m.rit===1?'ritual':'rituais'} e ${m.tar} ${m.tar===1?'tarefa':'tarefas'}. Ritmo de ${streak()} dias.</p></div>
- ${m.l.length?`<div><h2 class="hx">O que você cumpriu</h2><div class="hs">${m.l.map(x=>`<div class="hb"><button class="ck" data-a="rsX" data-v="${x.id}" aria-pressed="${inc(k,x)}" aria-label="Mostrar ${esc(x.t)} na imagem"><i>${ic('check')}</i></button><div class="n"><b>${esc(x.t)}</b><span class="m">${x.g==='r'?'Ritual':'Tarefa'}</span></div></div>`).join('')}</div><p class="m gap">Desmarque o que não quer mostrar na imagem.</p></div>`:m.rest?'':`<p class="m">Nenhuma meta marcada ainda. Marque um ritual e volte aqui.</p>`}</section>`+rsPanel(ok);
+ return rsTop('Resumo do dia',fmt(k,{weekday:'long',day:'numeric',month:'long'}),'rsD',k===td)+`<div class="rsg"><section class="g" style="gap:22px;align-content:start"><div class="rsn"><b>${m.rest?'Pausa':`${m.d} de ${m.t}`}</b><span>${m.rest?'Hoje foi dia de descansar':'metas batidas'}</span><div class="bar"><i style="width:${m.rest?100:p*100}%"></i></div><p class="m">${m.rit} ${m.rit===1?'hábito':'hábitos'} e ${m.tar} ${m.tar===1?'tarefa':'tarefas'}. Ritmo de ${streak()} dias.</p></div>
+ ${m.l.length?`<div><h2 class="hx">O que você cumpriu</h2><div class="hs">${m.l.map(x=>`<div class="hb"><button class="ck" data-a="rsX" data-v="${x.id}" aria-pressed="${inc(k,x)}" aria-label="Mostrar ${esc(x.t)} na imagem"><i>${ic('check')}</i></button><div class="n"><b>${esc(x.t)}</b><span class="m">${x.g==='r'?'Hábito':'Tarefa'}</span></div></div>`).join('')}</div><p class="m gap">Desmarque o que não quer mostrar na imagem.</p></div>`:m.rest?'':`<p class="m">Nenhuma meta marcada ainda. Marque um hábito e volte aqui.</p>`}</section>`+rsPanel(ok);
 }
-const tabH=()=>`<div class="seg dtb" role="group" aria-label="Telas do dia">${pr('go','hoje',view==='hoje','Rituais','')}${pr('go','resumo',view==='resumo','Resumo','')}</div>`;
+const tabH=()=>`<div class="seg dtb" role="group" aria-label="Telas do dia">${pr('go','habitos',view==='habitos','Hábitos','')}${pr('go','resumo',view==='resumo','Resumo','')}</div>`;
 /* Desenho da imagem. A previa e o arquivo sao o mesmo canvas. */
 async function storyDraw(){
  const c=$('#rsc');if(!c)return;const run=++ST.run,k=day,m=metasDia(k),p=pal(),[W,Hh]=SF[ST.f],st=ST.f==='story',nome=P().name;ST.blob=null;

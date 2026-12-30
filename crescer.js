@@ -1,6 +1,6 @@
-// Para crescer: rituais por fase do ciclo, Google Agenda e retrospectiva. Carrega depois de resumo.js.
+// Para crescer: hábitos por fase do ciclo, Google Agenda e retrospectiva. Carrega depois de resumo.js.
 'use strict';
-/* ---------- Rituais por fase ---------- */
+/* ---------- Hábitos por fase ---------- */
 const FS={men:'Na menstruação',fol:'Na fase folicular',fer:'Na janela fértil',lut:'Na fase lútea',res:'Entre menstruações'};
 const FN={men:'a menstruação',fol:'a fase folicular',fer:'a janela fértil',lut:'a fase lútea',res:'os dias entre menstruações'};
 const FSQ={
@@ -20,7 +20,7 @@ const fqRow=(f,x,i)=>`<div class="ins"><span>${x[0]}<br><span class="m">${x[3]}<
 function phAvg(m){const o={};for(const k0 in S.m)for(const k in S.m[k0].days){const v=S.m[k0].days[k][m];if(!v||k<add(now(),-180)||k>now())continue;const f=phaseOf(k);if(f)(o[f]??=[]).push(v)}return phs().map(f=>[f,o[f]?.length>2?o[f].reduce((a,b)=>a+b,0)/o[f].length:null])}
 function faseSec(){
  const at=phaseOf(now());if(!at)return'';const f=phs().includes(faS)?faS:phs().includes(at)?at:phs()[0],q=FSQ[f],l=phAvg(faM),ok=l.filter(x=>x[1]!=null),s=[...ok].sort((a,b)=>b[1]-a[1]),nm=NIV[faM][0];
- return`<div class="two sec"><section><h2 class="hx">Rituais para cada fase</h2><div class="row wrap" style="gap:7px">${phs().map(x=>pr('faS',x,x===f,`<i class="dot" style="background:${FA[x][1]}"></i>${FA[x][0]}`)).join('')}</div><p class="gap">${q[0]}${f===at?' Você está aqui hoje.':''}</p><div class="gap">${q[1].map((x,i)=>fqRow(f,x,i)).join('')}</div><p class="m gap">Aparecem só nessa fase. São ideias gerais: siga o que o seu corpo pedir.</p></section>
+ return`<div class="two sec"><section><h2 class="hx">Hábitos para cada fase</h2><div class="row wrap" style="gap:7px">${phs().map(x=>pr('faS',x,x===f,`<i class="dot" style="background:${FA[x][1]}"></i>${FA[x][0]}`)).join('')}</div><p class="gap">${q[0]}${f===at?' Você está aqui hoje.':''}</p><div class="gap">${q[1].map((x,i)=>fqRow(f,x,i)).join('')}</div><p class="m gap">Aparecem só nessa fase. São ideias gerais: siga o que o seu corpo pedir.</p></section>
  <section><h2 class="hx">Como você fica em cada fase</h2><div class="row wrap" style="gap:7px">${Object.keys(NIV).map(k=>pr('faM',k,k===faM,NIV[k][0])).join('')}</div>${ok.length>1?`<div class="gap">${l.map(([k,v])=>`<div class="al fa"><span>${FA[k][0]}</span><b>${v==null?'Poucos dias':nf(Math.round(v*10)/10)+' de 5'}</b><div class="bar"><i style="width:${(v||0)*20}%;background:${FA[k][1]}"></i></div></div>`).join('')}</div><p class="gap">${s[0][1]-s.at(-1)[1]>=.4?`${nm} em média ${GR[faM][0]} n${FN[s[0][0]]} e ${GR[faM][1]} n${FN[s.at(-1)[0]]}.`:`${nm}: quase igual em todas as fases.`}</p><p class="m">Média dos seus registros em 180 dias.</p>`:'<p class="m gap">Marque como você está por alguns dias em fases diferentes.</p>'}</section></div>`;
 }
 function faseCard(){
@@ -114,14 +114,14 @@ function retro(){
  return{...R,e,ds,feitos,at,n,r:r||0,ant,top,bs,tar,hum:mo.length>2?NIV.mood[1][Math.round(mo.reduce((a,b)=>a+b,0)/mo.length)-1]:''};
 }
 const rtInc=(R,x)=>ST.off[R.a+ST.p+x.id]??!x.priv;
-const rtF=R=>R.r>=.8?'Constância com carinho':R.r>=.5?'Pequenos rituais somam':'Um passo de cada vez';
+const rtF=R=>R.r>=.8?'Constância com carinho':R.r>=.5?'Pequenos hábitos somam':'Um passo de cada vez';
 function rtBody(R){
  const sem=ST.p==='semana',d=R.ant==null?null:Math.round((R.r-R.ant)*100),q=sem?'a semana anterior':'o mês anterior',cmp=d==null?'':d>=3?`${d} pontos acima d${q}.`:d<=-3?`Um ritmo mais leve que ${q}.`:`No mesmo ritmo d${q}.`;
  return`<section class="g" style="gap:26px;align-content:start"><div class="rsn"><b>${Math.round(R.r*100)}%</b><span>de consistência</span><p class="m" style="margin-top:8px">${cmp}</p></div>
- <div class="rb0 ${sem?'':'mes'}" role="img" aria-label="Rituais por dia">${R.ds.map((x,i)=>`<div title="${esc(fmt(x.k,{day:'numeric',month:'long'}))}: ${x.rest?'pausa':x.d+(x.d===1?' ritual':' rituais')}"><u><i class="${x.rest?'rs':''}" style="height:${!x.p&&!x.rest?0:Math.max(4,(x.rest?1:x.p)*100)}%"></i></u><span>${sem?WD[dt(x.k).getDay()]:i%7?'':i+1}</span></div>`).join('')}</div>
- <div class="n3"><div><b>${R.feitos}</b><span class="m">rituais feitos</span></div><div><b>${R.at} de ${R.n}</b><span class="m">dias com cuidado</span></div>${mOn('tarefas')?`<div><b>${R.tar}</b><span class="m">${R.tar===1?'tarefa concluída':'tarefas concluídas'}</span></div>`:''}</div>
+ <div class="rb0 ${sem?'':'mes'}" role="img" aria-label="Hábitos por dia">${R.ds.map((x,i)=>`<div title="${esc(fmt(x.k,{day:'numeric',month:'long'}))}: ${x.rest?'pausa':x.d+(x.d===1?' hábito':' hábitos')}"><u><i class="${x.rest?'rs':''}" style="height:${!x.p&&!x.rest?0:Math.max(4,(x.rest?1:x.p)*100)}%"></i></u><span>${sem?WD[dt(x.k).getDay()]:i%7?'':i+1}</span></div>`).join('')}</div>
+ <div class="n3"><div><b>${R.feitos}</b><span class="m">hábitos feitos</span></div><div><b>${R.at} de ${R.n}</b><span class="m">dias com cuidado</span></div>${mOn('tarefas')?`<div><b>${R.tar}</b><span class="m">${R.tar===1?'tarefa concluída':'tarefas concluídas'}</span></div>`:''}</div>
  <div>${R.bs?`<div class="ins"><span>Dia mais completo</span><b>${esc(cap(fmt(R.bs.k,sem?{weekday:'long'}:{day:'numeric',month:'long'})))}</b></div>`:''}${R.hum?`<div class="ins"><span>Humor médio</span><b>${R.hum}</b></div>`:''}</div>
- ${R.top.length?`<div><h2 class="hx">Mais constantes</h2><div class="hs">${R.top.map(x=>{const on=rtInc(R,x);return`<div class="hb"><button class="ck" data-a="rtX" data-v="${x.id}" aria-pressed="${on}" aria-label="Mostrar ${esc(x.t)} na imagem"><i>${ic('check')}</i></button><div class="n"><b>${esc(x.t)}</b><span class="m">${x.c} ${x.c===1?'vez':'vezes'}, ${pct(x.r)}</span></div></div>`}).join('')}</div><p class="m gap">A imagem mostra os três primeiros marcados.</p></div>`:'<p class="m">Seus rituais mais constantes aparecem aqui depois de alguns dias.</p>'}</section>`;
+ ${R.top.length?`<div><h2 class="hx">Mais constantes</h2><div class="hs">${R.top.map(x=>{const on=rtInc(R,x);return`<div class="hb"><button class="ck" data-a="rtX" data-v="${x.id}" aria-pressed="${on}" aria-label="Mostrar ${esc(x.t)} na imagem"><i>${ic('check')}</i></button><div class="n"><b>${esc(x.t)}</b><span class="m">${x.c} ${x.c===1?'vez':'vezes'}, ${pct(x.r)}</span></div></div>`}).join('')}</div><p class="m gap">A imagem mostra os três primeiros marcados.</p></div>`:'<p class="m">Seus hábitos mais constantes aparecem aqui depois de alguns dias.</p>'}</section>`;
 }
 /* Desenho da retrospectiva no mesmo canvas do resumo */
 function rtDraw({x,W,st,T,pe,ink,ac,sf,dk,p}){
@@ -137,7 +137,7 @@ function rtDraw({x,W,st,T,pe,ink,ac,sf,dk,p}){
 }
 const GA={
 faS(v){faS=v;render()},faM(v){faM=v;render()},
-faAdd(v){const[f,i]=v.split(':'),x=FSQ[f][1][i],h=newHabit({title:x[0],type:'bool',time:x[2],freq:{t:'fase',f},kw:[norm(x[0])]},x[1]),a=S.main.areas.find(a=>a.id===x[1]),on=a?.on;if(a)a.on=true;S.main.habits.push(h);save();render();toast('Ritual adicionado',()=>{S.main.habits=S.main.habits.filter(y=>y.id!==h.id);if(a)a.on=on;save();render()})},
+faAdd(v){const[f,i]=v.split(':'),x=FSQ[f][1][i],h=newHabit({title:x[0],type:'bool',time:x[2],freq:{t:'fase',f},kw:[norm(x[0])]},x[1]),a=S.main.areas.find(a=>a.id===x[1]),on=a?.on;if(a)a.on=true;S.main.habits.push(h);save();render();toast('Hábito adicionado',()=>{S.main.habits=S.main.habits.filter(y=>y.id!==h.id);if(a)a.on=on;save();render()})},
 gSet(){gDlg()},gPull(v){gPull(true)},gOff(){const o=clone(S.p.agenda);delete S.p.agenda.ics;Object.assign(GL,{st:'',ev:[],at:0,msg:''});P().gcal=false;save();save('agenda');close();render();toast('Google retirado da agenda',icsL.length||o.ics?undoP('agenda',o):null)},
 rtP(v){ST.p=v;render()},rtM(v){const k=ST.p==='semana'?'w':'mo',lim=ST.p==='semana'?-52:-12;ST[k]=Math.max(lim,Math.min(0,ST[k]+ +v));render()},rtX(v){const R=retro(),x=R.top.find(i=>i.id===v);ST.off[R.a+ST.p+v]=!rtInc(R,x);render()},rtA(){ST.as=!ST.as;render()}};
 /* Dados de exemplo */
