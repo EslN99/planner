@@ -171,7 +171,7 @@ details.cd0 summary{display:flex;justify-content:space-between;align-items:cente
 #v .es,#v .esg .cd{background:var(--lat);border-left:3px solid color-mix(in oklab,var(--c) 55%,#CFC8BC)}.ir img,.areas img,.pick img{object-fit:cover}
 @media(max-width:700px){.fdb{top:auto;bottom:10px}}
 /* Nome sem moldura: veu suave atras das letras */
-.sem .plc{position:relative;padding:clamp(14px,1.7vw,24px) 0}.sem .plc::before{content:"";position:absolute;inset:-52% -27%;background:radial-gradient(closest-side,color-mix(in srgb,var(--vb,light-dark(#FFFEFB,#2A2725)) 90%,transparent) 58%,transparent)}.sem .plc .let{position:relative;color:var(--vi,light-dark(#625E58,#F0ECE5))}
+.sem{box-shadow:inset 0 0 0 999px light-dark(transparent,#1b1a19b3)}.sem .plc{position:relative;padding:clamp(14px,1.7vw,24px) 0}.sem .plc::before{content:"";position:absolute;inset:-52% -27%;background:radial-gradient(closest-side,color-mix(in srgb,var(--vb,light-dark(#FFFEFB,#2A272500)) 90%,transparent) 58%,transparent)}.sem .plc .let{position:relative;color:var(--vi,light-dark(#625E58,#F0ECE5))}
 /* Janela de personalizar */
 .fdd{padding:0 24px 22px}.fdt{position:sticky;top:0;z-index:3;background:var(--card);padding-top:22px;margin:0 -4px;padding-inline:4px;padding-bottom:12px}.fdt .x0{float:none;position:absolute;right:-6px;top:16px;margin:0}.fdt .seg{display:grid;grid-template-columns:repeat(3,1fr)}.fdt .seg button{padding:0 6px}.fdt .fdp{margin:12px 0 34px}
 .fdl>.btn{width:100%;margin:6px 0 16px}.fdg i{position:relative;overflow:hidden}.cbg{grid-template-columns:repeat(3,minmax(0,1fr))}.cbg i{height:84px;display:grid;place-items:center}.cbg .enf{position:static;width:54px;height:54px}.cbg .ei{font-size:32px;padding-right:4px}
