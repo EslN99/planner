@@ -13,6 +13,8 @@ const PAL=[
 {id:'espresso',n:'Espresso Minimal',a:'#5C4E46',s:'#F0ECE9',d:'#2F2723'}];
 const MOM=[['manha','Manhã','sunrise'],['tarde','Tarde','sun'],['noite','Noite','moon'],['livre','Livre','leaf']];
 const TYP=[['bool','Feito ou não'],['num','Com meta'],['scale','Escala de 1 a 5'],['avoid','Pausa ou evitar']];
+/* Fotos no lugar das ilustracoes das areas */
+const FOT={pele:'banho',corpo:'pilates',agua:'piscina',sono:'cama',saude:'prato',mente:'lendo',casa:'hotel',foco:'agenda',social:'praia'};
 const AREAS=[
 ['pele','Skincare & Beleza','sparkles'],['corpo','Corpo & Movimento','activity'],['agua','Alimentação & Hidratação','glass-water'],
 ['sono','Sono & Energia','moon'],['saude','Saúde & Bem-estar','heart'],['mente','Mente & Autocuidado','flower-2'],

@@ -12,7 +12,7 @@ function loadF(n){
 const fontOf=e=>`${e.it?'italic ':''}${e.bo?700:400} ${e.sz}px "${String(e.ff).replace(/["\\]/g,'')}"`;
 const need=cv=>Promise.all(cv.el.filter(e=>e.k==='txt').map(async e=>{await loadF(e.ff);await document.fonts.load(fontOf(e),'Aá'+e.tx).catch(()=>{})}));
 /* Fontes das imagens */
-const csrc=s=>s==='cyc:'?cycArt():s.startsWith('art:')?art(s.slice(4),pal(),false):src(s);
+const csrc=s=>s==='cyc:'?cycArt():s.startsWith('art:')&&!FOT[s.slice(4)]?art(s.slice(4),pal(),false):src(s);
 async function blobOf(s){if(s.startsWith('l:')){if(urls[s])return(await fetch(urls[s])).blob();return store('readonly',o=>o.get(s))}return(await fetch('/_blob/'+s.slice(2))).blob()}
 async function imgOf(s){const i=new Image();if(s.startsWith('l:')&&!urls[s]){const b=await store('readonly',o=>o.get(s));if(b)urls[s]=URL.createObjectURL(b)}i.src=csrc(s);await i.decode();return i}
 /* Texto: a mesma quebra de linha na tela e na exportacao */

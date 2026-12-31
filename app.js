@@ -154,7 +154,7 @@ const urls={};
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('meudiario',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const store=async(mode,fn)=>{const d=await idb();return new Promise((ok,no)=>{const r=fn(d.transaction('f',mode).objectStore('f'));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})};
 const src=s=>{
- if(!s)return'';if(s.startsWith('art:'))return art(s.slice(4),view==='autocuidado'?ROSA:pal(),dark());if(s.startsWith('a:'))return'/_blob/'+s.slice(2);if(s.startsWith('f:'))return'fotos/'+s.slice(2)+'.webp';
+ if(!s)return'';if(s.startsWith('art:')&&FOT[s.slice(4)])return'fotos/'+FOT[s.slice(4)]+'.webp';if(s.startsWith('art:'))return art(s.slice(4),pal(),dark());if(s.startsWith('a:'))return'/_blob/'+s.slice(2);if(s.startsWith('f:'))return'fotos/'+s.slice(2)+'.webp';
  if(urls[s])return urls[s];
  if(urls[s]===undefined){urls[s]='';store('readonly',o=>o.get(s)).then(b=>{if(!b)return;urls[s]=URL.createObjectURL(b);document.querySelectorAll(`img[data-s="${s}"]`).forEach(i=>i.src=urls[s])}).catch(()=>{})}
  return'';
@@ -311,8 +311,9 @@ rituais(){
 },
 ajustes(){
  const p=P();
- return`<header class="top">${tit('Ajustes')}</header><div class="set"><div>
+ return`${ban('ajustes','Ajustes')}<div class="set"><div>
  <section><label>Seu nome<input id="pn" data-i="pref" data-v="name" value="${esc(p.name)}" maxlength="30"></label></section>
+ <section><h2>Topo do planner</h2><div class="fdp">${topo()}</div><button class="btn o" data-a="fdM">${ic('pincel')}Trocar fundo e enfeite</button></section>
  <section><h2>Capa</h2>${coverPick()}<label>Dedicatória<input id="cs" data-i="pref" data-v="cSub" value="${esc(p.cSub)}" maxlength="60" placeholder="Opcional"></label>
  <div class="g" style="gap:8px"><span class="m">Mostrar a capa</span><div class="row wrap">${[['always','Sempre ao abrir'],['session','1x por sessão'],['day','1x por dia']].map(([k,n])=>pr('setP','coverMode='+k,p.coverMode===k,n)).join('')}</div></div></section>
  <section><h2>Cores e letras</h2>${palPick()}<div class="row wrap">${[['auto','Automático'],['claro','Claro'],['escuro','Escuro']].map(([k,n])=>pr('setP','mode='+k,p.mode===k,n)).join('')}</div><div class="row wrap">${[['serif','Títulos editoriais'],['sans','Títulos minimalistas']].map(([k,n])=>pr('setP','tit='+k,p.tit===k,n)).join('')}</div></section>
@@ -354,7 +355,7 @@ function render(){
 }
 const go=v=>{v=ALI[v]||v;if(!V[v])v='hoje';if(PV[v]&&v!=='financas')mod=v;fresh=true;view=v;edit=null;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();scrollTo(0,0)};
 let tT;function toast(t,undo){const e=$('#toast');e.innerHTML=`<span></span>`;e.firstChild.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{e.className='';undo()};e.append(b)}e.className='on';clearTimeout(tT);tT=setTimeout(()=>e.className='',undo?7000:3200)}
-function dlg(html,c=''){const d=$('#dlg');d.className=c;d.innerHTML=(c?'':`<button class="ib x0" data-a="close" aria-label="Fechar">${ic('x')}</button>`)+html;if(!d.open)d.showModal();d.scrollTop=0}
+function dlg(html,c=''){const d=$('#dlg');d.className=c;d.innerHTML=(c&&c!=='fdd'?'':`<button class="ib x0" data-a="close" aria-label="Fechar">${ic('x')}</button>`)+html;if(!d.open)d.showModal();d.scrollTop=0}
 const close=()=>{if($('#dlg').open)$('#dlg').close()};
 $('#dlg').addEventListener('close',()=>{abort?.abort();stopMic()});
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))close()});
@@ -419,7 +420,7 @@ function onboard(){
  const o=ob??={step:0,areas:['pele','corpo','agua'],txt:'',kit:[]},s=o.step;
  const body=[
  ()=>`<h1>Como podemos te chamar?</h1><label>Seu nome<input id="obn" data-i="pref" data-v="name" value="${esc(P().name)}" maxlength="30" autocomplete="given-name"></label><div class="row wrap"><button class="btn">Continuar</button><button type="button" class="btn o" data-a="demo">Ver com dados de exemplo</button></div>`,
- ()=>`<h1>O que você quer cuidar agora?</h1><p class="m">Escolha de 1 a 4. Dá para mudar depois.</p><div class="pick">${AREAS.map(a=>pr('obA',a.id,o.areas.includes(a.id),`<img src="${art(a.id,pal(),dark())}" alt=""><span>${a.n}</span>`,'')).join('')}</div>`,
+ ()=>`<h1>O que você quer cuidar agora?</h1><p class="m">Escolha de 1 a 4. Dá para mudar depois.</p><div class="pick">${AREAS.map(a=>pr('obA',a.id,o.areas.includes(a.id),`<img src="${src('art:'+a.id)}" alt=""><span>${a.n}</span>`,'')).join('')}</div>`,
  ()=>`<h1>Conte um pouco da sua rotina</h1><label>Opcional. Duas frases bastam.<textarea id="obt" data-i="obT" placeholder="Trabalho de dia, durmo tarde e quero voltar para o pilates." style="min-height:140px">${esc(o.txt)}</textarea></label>`,
  ()=>`<h1>Seu kit para começar</h1><p class="m">${o.ai?'Montado a partir do que você contou. ':''}Ajuste ou remova o que quiser.</p><div>${o.kit.map((h,i)=>`<div class="kit"><div class="x">${esc(h.title)}<br><span class="m">${esc(areaN(h.area))}. ${esc(freqT(h))}</span></div>${h.type==='num'?`<input id="ok${i}" inputmode="decimal" data-i="obG" data-v="${i}" value="${nf(h.target).replace(/\./g,'')}" aria-label="Meta de ${esc(h.title)}"><span class="m">${esc(h.unit)}</span>`:''}<button type="button" class="ib" data-a="obX" data-v="${i}" aria-label="Remover ${esc(h.title)}">${ic('x')}</button></div>`).join('')||'<p class="m">Kit vazio. Você adiciona hábitos depois.</p>'}</div>`,
  ()=>`<h1>Escolha sua capa</h1>${coverPick()}${palPick()}`][s]();
