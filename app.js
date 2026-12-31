@@ -355,7 +355,7 @@ function render(){
 }
 const go=v=>{v=ALI[v]||v;if(!V[v])v='hoje';if(PV[v]&&v!=='financas')mod=v;fresh=true;view=v;edit=null;if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);render();scrollTo(0,0)};
 let tT;function toast(t,undo){const e=$('#toast');e.innerHTML=`<span></span>`;e.firstChild.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{e.className='';undo()};e.append(b)}e.className='on';clearTimeout(tT);tT=setTimeout(()=>e.className='',undo?7000:3200)}
-function dlg(html,c=''){const d=$('#dlg');d.className=c;d.innerHTML=(c&&c!=='fdd'?'':`<button class="ib x0" data-a="close" aria-label="Fechar">${ic('x')}</button>`)+html;if(!d.open)d.showModal();d.scrollTop=0}
+function dlg(html,c=''){const d=$('#dlg');d.className=c;d.innerHTML=(c?'':`<button class="ib x0" data-a="close" aria-label="Fechar">${ic('x')}</button>`)+html;if(!d.open)d.showModal();d.scrollTop=0}
 const close=()=>{if($('#dlg').open)$('#dlg').close()};
 $('#dlg').addEventListener('close',()=>{abort?.abort();stopMic()});
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))close()});
