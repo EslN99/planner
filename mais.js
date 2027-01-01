@@ -26,7 +26,7 @@ const doDia=l=>l[((diff('2026-01-01',day)%l.length)+l.length)%l.length];
 const FRASES=()=>Object.values(MUL).filter(m=>m[3]);
 const pedidos=()=>VD().pedidos??=[];
 function palavraDia(){const[r,t]=doDia(VERSOS),[n,,,f]=doDia(FRASES());
- return`<blockquote class="vbb">${esc(t)}<cite>${esc(r)}, Bíblia Livre</cite></blockquote><blockquote class="vbb">${esc(f)}<cite>${esc(n)}</cite></blockquote>`}
+ return`<blockquote class="vbb">${esc(t)}<cite><a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(r.replace('.',':'))}&version=NVI-PT" target="_blank" rel="noopener">${esc(r)}, NVI</a>, © Biblica</cite></blockquote><blockquote class="vbb">${esc(f)}<cite>${esc(n)}</cite></blockquote>`}
 const campoD=(id,k,l,p)=>`<label>${l}<textarea id="${id}" data-i="dj" data-v="${k}" rows="2" placeholder="${p}">${esc(DY(day)[k])}</textarea></label>`;
 const pedL=l=>l.map(p=>`<div class="hb"><button class="ck" data-a="pdC" data-v="${p.id}" aria-pressed="${!!p.ok}" aria-label="Respondido: ${esc(p.t)}"><i>${ic('check')}</i></button><div class="n"><b>${esc(p.t)}</b><span class="m">${p.ok?'Respondido em '+esc(fmt(p.ok,{day:'numeric',month:'short'})):'Orando desde '+esc(fmt(p.d,{day:'numeric',month:'short'}))}</span></div><button class="ib" data-a="pdX" data-v="${p.id}" aria-label="Excluir pedido">${ic('x')}</button></div>`).join('');
 const pedF=()=>`<form id="pdF" class="qa"><input id="pdI" data-i="none" maxlength="140" aria-label="Novo pedido de oração" placeholder="Novo pedido de oração"><button class="btn" aria-label="Adicionar pedido">${ic('plus')}</button></form>`;
@@ -36,7 +36,7 @@ function V_fe(){
  const hist=[];for(let i=1;i<=90&&hist.length<12;i++){const k=add(day,-i),d=DY(k);if(d.grat||d.verso||d.ensino)hist.push([k,d])}
  return ban('fe','Vida com Deus','Um pouco por dia, com constância.')+`<div class="two"><section class="g">${palavraDia()}${campoD('feg1','grat','Gratidão','Pelo que você agradece hoje?')}${campoD('fev1','verso','Versículo que lembrei hoje','Referência ou o trecho')}${campoD('fee1','ensino','O que Deus me ensinou','Na leitura, no culto, no dia')}</section>
  <section class="g"><div class="cd0"><h2 class="hx">Pedidos de oração</h2>${pedF()}${pedL(ab)||'<p class="m">Escreva o que você está pedindo.</p>'}${re.length?`<details class="gap"><summary class="lk">Respondidos (${re.length})</summary>${pedL(re)}</details>`:''}</div>
- <div><h2 class="hx">Dias anteriores</h2>${hist.map(([k,d])=>`<div class="ins"><span><b>${esc(fmt(k,{day:'numeric',month:'short'}))}</b><br>${esc([d.grat,d.verso,d.ensino].filter(Boolean).join(' · '))}</span></div>`).join('')||'<p class="m">Seus registros aparecem aqui.</p>'}</div></section></div><p class="m sec">Versículos: Bíblia Livre, licença CC BY 3.0 BR.</p>`;
+ <div><h2 class="hx">Dias anteriores</h2>${hist.map(([k,d])=>`<div class="ins"><span><b>${esc(fmt(k,{day:'numeric',month:'short'}))}</b><br>${esc([d.grat,d.verso,d.ensino].filter(Boolean).join(' · '))}</span></div>`).join('')||'<p class="m">Seus registros aparecem aqui.</p>'}</div></section></div><p class="m sec">Versículos: Nova Versão Internacional (NVI), © Biblica.</p>`;
 }
 
 /* ---------- Macros, TACO e codigo de barras ---------- */

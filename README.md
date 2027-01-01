@@ -40,7 +40,7 @@ O endereço será `https://esln99.github.io/planner/`.
 | `resumo.js` | Resumo do dia e imagem para o Instagram |
 | `crescer.js` | Rituais por fase, Google Agenda e retrospectiva |
 | `mais.js`, `mais.css` | Humor, vida com Deus, macros, cartões, dívidas e análise |
-| `versiculos.js` | Bíblia Livre, CC BY 3.0 BR |
+| `versiculos.js` | NVI, © Biblica |
 | `taco.json` | Tabela TACO (NEPA, Unicamp) |
 | `lib/` | ZXing, leitor de código de barras |
 | `app.js` | Estado, telas, salvamento e ações |
