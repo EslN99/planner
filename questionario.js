@@ -57,6 +57,12 @@ const vG=(r,k)=>{const x=vX(r,k),c=vCtx(r);if(x.meta==='own'){const v=cap((x.txt
 const vRai=(r,k)=>{const x=vX(r,k),p=x.esp==='ab'&&x.pq?.[0]!=null?vAr(k).ab[x.pq[0]]:null;return p?{t:p[0],c:p[1],l:RAI[p[1]],r:RAI[p[1]].find(z=>z[0]===x.rz)}:null};
 const fdt=d=>fmt(d,{day:'numeric',month:'long'});
 const vBase=()=>{const y=VY()+'-01-01';return now()<y?y:now()};
+/* Estacoes do ano: 0 a 3. O plano fica ancorado no dia em que ela terminou ou reviu */
+const vIni=r=>{const b=VY()+'-01-01';return r.ini&&r.ini>=b?r.ini:vBase()};
+const vQ=d=>Math.min(3,(+d.slice(5,7)-1)/3|0),vQf=i=>VY()+['-03-31','-06-30','-09-30','-12-31'][i],vQi=i=>VY()+['-01-01','-04-01','-07-01','-10-01'][i];
+const vQr=(ini,folga=14)=>[0,1,2,3].map(vQf).filter(e=>e===vQf(3)||diff(ini,e)>=folga); // fins de estacao que ainda cabem
+const MESN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const vQt=(t,q)=>{const m=t.match(/(?:até|em) (?:\d+º? de )?([a-zç]+)$/),i=m?MESN.indexOf(m[1]):-1;return i<0?q:i/3|0}; // estacao de um passo, pela data escrita nele
 const CAM=[['aumento','Pedir aumento ou promoção',['Levantar meus resultados do último ano','Marcar a conversa','Fazer o pedido com número e motivo']],['troca','Trocar de trabalho',['Atualizar o currículo','Falar com três pessoas da área','Enviar dez candidaturas']],['extra','Ter uma renda extra',['Escolher um serviço ou produto','Vender para a primeira pessoa','Repetir por três meses']],['clientes','Ter mais clientes ou vendas',['Ver de onde vieram os últimos clientes','Fazer uma oferta por semana','Pedir indicação a cinco clientes']],['estudo','Me qualificar antes',['Escolher a formação que paga melhor','Concluir a formação','Usar o certificado em uma proposta']]];
 const SIT=[['0','Ainda não comecei'],['1','Já dei o primeiro passo'],['2','Estou no meio']];
 function vNum(r,k){ // numeros, com valores de partida
@@ -67,27 +73,28 @@ function vNum(r,k){ // numeros, com valores de partida
  return{renda:r.a.renda||0,tem:n.tem||0,mes:n.mes||0,quer:n.quer||0,cam:n.cam||''};
 }
 /* Devolve {n, lv: ok|mid|no|'', tx, sug, wk, passos, hab, fin...}. ini = quando comeca */
-function vPlano(r,k,ini=vBase()){
+function vPlano(r,k,ini=vIni(r)){
  const x=vX(r,k),g=vG(r,k);if(!g)return null;
  const y=VY(),fim=y+'-12-31',[gid,,tp,c]=g,q=vNum(r,k),v=typeof c.v==='function'?c.v(vCtx(r)):c.v,R=vRai(r,k),W=Math.max(1,Math.round(diff(ini,fim)/7)),M=Math.max(1,Math.round(diff(ini,fim)/30.4)),d=n=>{const z=add(ini,n);return z>fim?fim:z},p1=R?.r?.[2]||'Separar o que preciso para começar';
  const o={k,gid,tp,lv:'',tx:'',sug:null,wk:15,passos:[],k0:fim,p1,rs:x.rs?.trim()||`Com a ajuda de Deus, resolvo ${c.rs}.`,lim:x.lim&&x.lim!=='nada'?VLIM.find(z=>z[0]===x.lim)[1]:'',se:x.se?`Se ${x.se}, então ${x.en||'volto no dia seguinte'}.`:'',mom:VMOM.find(m=>m[0]===x.mom)?.[1]||''};
  if(tp==='F'){
   const per=c.per,S=Math.min(q.meta,q.hoje+(q.hoje?1:per?1:2)),mid=Math.round((S+q.meta)/2),dl=q.meta-q.hoje;
   o.wk=Math.round(S*q.min/(per?4.3:1));o.wkf=Math.round(q.meta*q.min/(per?4.3:1));
-  o.n=`${v} ${vez(q.meta,per)}${c.min?`, ${q.min} min`:''}`;o.k0=d(84);
+  o.n=`${v} ${vez(q.meta,per)}${c.min?`, ${q.min} min`:''}`;
   const ex=c.min?` São ${vH(q.meta*q.min)} por ${per||'semana'}.`:'';
-  if(dl<=0){o.lv='ok';o.tx=`Você já faz isso. A meta é manter.${ex}`;o.passos=[p1,`Manter ${vez(q.meta,per)} até ${fdt(d(28))}`,`Completar três meses, até ${fdt(d(84))}`]}
+  if(dl<=0){o.lv='ok';o.tx=`Você já faz isso. A meta é manter.${ex}`;o.passos=[p1,...vQr(ini).map(e=>`Manter ${vez(q.meta,per)} até ${fdt(e)}`)]}
   else{o.esc=[[`Semanas 1 a 4`,S],...(mid>S&&mid<q.meta?[['Semanas 5 a 8',mid]]:[]),[mid>S&&mid<q.meta?'Da semana 9 em diante':S<q.meta?'Da semana 5 em diante':'',q.meta]].filter(e=>e[0]&&(e[1]!==S||e[0]==='Semanas 1 a 4'));
    o.lv=dl<=(per?1:3)?'ok':dl<=5?'mid':'no';o.tx=(o.lv==='ok'?`Cabe.${ex}`:o.lv==='mid'?`Dá, em etapas.${ex} Comece com ${vez(S,per)} e suba aos poucos.`:`É um salto grande, de ${q.hoje} para ${q.meta}.${ex} Comece com ${vez(S,per)} e só suba depois de quatro semanas.`);
    if(o.lv==='no')o.sug=[`Usar ${vez(q.hoje+3,per)}`,{meta:q.hoje+3}];
-   o.passos=[p1,`Começar com ${vez(S,per)}, até ${fdt(d(28))}`,...(mid>S&&mid<q.meta?[`Subir para ${vez(mid,per)}, até ${fdt(d(56))}`]:[]),...(S<q.meta?[`Chegar a ${vez(q.meta,per)} e manter até ${fdt(d(84))}`]:[`Completar três meses, até ${fdt(d(84))}`])]}
+   const sb=[[S,'Começar com',28],...(mid>S&&mid<q.meta?[[mid,'Subir para',56]]:[])].filter((z,i)=>!i||add(ini,z[2])<fim),ult=d(sb[sb.length-1][2]),qs=vQr(ini,1).filter(e=>diff(ult,e)>=14);
+   o.passos=[p1,...sb.map(z=>`${z[1]} ${vez(z[0],per)}, até ${fdt(d(z[2]))}`),...qs.map((e,i)=>i||S===q.meta?`Manter ${vez(q.meta,per)} até ${fdt(e)}`:`Chegar a ${vez(q.meta,per)} e manter até ${fdt(e)}`)]}
   if(gid==='biblia'){const cp=Math.round(q.meta*W*q.min/4);o.tx+=` Nesse ritmo, são cerca de ${cp>=1189?'1.189 capítulos: a Bíblia inteira':`${cp} capítulos até dezembro${cp>=260?', mais do que o Novo Testamento inteiro, que tem 260':''}`}.`}
   if(c.h)o.hab=[c.h[0],{title:c.h[1],time:x.mom?{acordar:'manha',cafe:'manha',almoco:'tarde',tarde:'tarde',jantar:'noite',dormir:'noite'}[x.mom]||'livre':c.h[2],freq:S>=7?{t:'daily'}:{t:'week',n:S},...(c.min?{type:'num',target:q.min,unit:'min',step:5}:{type:'bool'})}];
  }else if(tp==='N'){
   const u=n=>`${n} ${c.u[n>1?1:0]}`,t=q.meta;o.n=`${v} ${u(t)} em ${y}`;
   if(c.pg){const dy=c.h[3],pg=Math.ceil(t*c.pg/(W*dy)),mn=Math.max(5,Math.ceil(pg*2/5)*5);o.wk=mn*dy;o.lv=pg<=12&&t<=q.hoje+8?'ok':pg<=25?'mid':'no';o.tx=`São cerca de ${pg} páginas por dia, ${dy} dias por semana. Uns ${mn} minutos.${q.hoje&&t>q.hoje*2?` Em ${y-1} foram ${q.hoje}.`:''}`;if(o.lv==='no')o.sug=[`Usar ${Math.max(4,q.hoje+4)} livros`,{meta:Math.max(4,q.hoje+4)}];o.hab=[c.h[0],{title:c.h[1],time:c.h[2],type:'num',target:mn,unit:'min',step:5,freq:{t:'week',n:dy}}]}
   else{o.wk=30;const s=Math.max(1,Math.round(W/t));o.lv=s>=3?'ok':s>=2?'mid':'no';o.tx=`Uma a cada ${s>1?s+' semanas':'semana'}.`;if(o.lv==='no')o.sug=['Usar 12',{meta:12}];o.hab=[c.h[0],{title:c.h[1],time:c.h[2],type:'bool',freq:{t:'week',n:c.h[3]}}]}
-  const a=Math.ceil(t/4),b=Math.ceil(t/2);o.passos=[p1,...(a<b?[`Chegar a ${u(a)} até ${fdt(d(W*7/4|0))}`]:[]),...(b<t?[`Chegar a ${u(b)} até ${fdt(d(W*7/2|0))}`]:[]),`Completar ${u(t)} até ${fdt(fim)}`];
+  let ant=0;const ms=vQr(ini,20).filter(e=>e<fim).map(e=>[Math.round(t*diff(ini,e)/diff(ini,fim)),e]).filter(([n])=>n>ant&&n<t&&(ant=n));o.passos=[p1,...ms.map(([n,e])=>`Chegar a ${u(n)} até ${fdt(e)}`),`Completar ${u(t)} até ${fdt(fim)}`];
  }else if(tp==='G'){
   const f=q.quer-q.tem,pm=f>0?Math.ceil(f/M/10)*10:0,pc=q.renda?Math.round(pm/q.renda*100):0;o.n=`${v} ${brl(q.quer)} ${c.fim}`;
   if(!q.quer)o.tx='Preencha quanto você quer juntar e eu faço a conta.';
@@ -95,7 +102,7 @@ function vPlano(r,k,ini=vBase()){
   else{o.lv=q.renda?(pc<=10||pm<=q.mes?'ok':pc<=20?'mid':'no'):pm<=q.mes*1.3?'ok':pm<=q.mes*2?'mid':q.mes?'no':'';
    o.tx=`Faltam ${brl(f)}. São ${brl(pm)} por mês${pc?`, ${pc}% do que entra`:''}.${q.mes?pm>q.mes?` Hoje você guarda ${brl(q.mes)}.`:' Você já guarda isso ou mais.':''}`;
    if(o.lv==='no'){const alvo=Math.round((q.tem+M*Math.max(q.mes*1.2,q.renda*.1))/100)*100;if(alvo>q.tem&&alvo<q.quer)o.sug=[`Usar ${brl(alvo)}, que cabe melhor`,{quer:alvo}]}}
-  o.pm=pm;if(pm&&!x.rs?.trim())o.rs=gid==='viajar'?`Com a ajuda de Deus, resolvo separar ${brl(pm)} por mês e esperar a viagem sem dívida.`:`Com a ajuda de Deus, resolvo guardar ${brl(pm)} por mês, antes de gastar.`;const z=n=>brl(Math.round((q.tem+f*n)/10)*10);o.passos=f>0?[p1,`Guardar ${brl(pm)} por mês, no dia em que recebo`,`Chegar a ${z(.25)} até ${fdt(d(W*7/4|0))}`,`Chegar a ${z(.5)} até ${fdt(d(W*7/2|0))}`,`Completar ${brl(q.quer)} até ${fdt(fim)}`]:[p1,'Definir o próximo valor'];if(f>0)o.fin={n:gid==='viajar'?'Viagem':'Reserva',al:q.quer,v:q.tem,k:fim};
+  o.pm=pm;if(pm&&!x.rs?.trim())o.rs=gid==='viajar'?`Com a ajuda de Deus, resolvo separar ${brl(pm)} por mês e esperar a viagem sem dívida.`:`Com a ajuda de Deus, resolvo guardar ${brl(pm)} por mês, antes de gastar.`;const z=n=>brl(Math.round((q.tem+f*n)/10)*10);o.passos=f>0?[p1,`Guardar ${brl(pm)} por mês, no dia em que recebo`,...vQr(ini,20).filter(e=>e<fim).map(e=>`Chegar a ${z(diff(ini,e)/diff(ini,fim))} até ${fdt(e)}`),`Completar ${brl(q.quer)} até ${fdt(fim)}`]:[p1,'Definir o próximo valor'];if(f>0)o.fin={n:gid==='viajar'?'Viagem':'Reserva',al:q.quer,v:q.tem,k:fim};
  }else if(tp==='R'){
   const f=q.quer-q.renda,pc=q.renda?Math.round(f/q.renda*100):0,cm=CAM.find(z=>z[0]===q.cam);o.wk=60;o.n=`${v} ${brl(q.quer)} por mês`;
   if(!q.quer)o.tx='Preencha quanto você quer ganhar e eu faço a conta.';else if(f<=0){o.lv='ok';o.tx='Você já ganha isso.'}
@@ -104,7 +111,7 @@ function vPlano(r,k,ini=vBase()){
  }else if(tp==='D'){
   const ms=q.mes?Math.ceil(q.tem/q.mes):0,pc=q.renda&&q.mes?Math.round(q.mes/q.renda*100):0,al=Math.min(q.tem,q.mes*M);o.n=ms>M?`Pagar ${brl(al)} das minhas dívidas`:v;
   if(!q.tem||!q.mes)o.tx='Preencha os dois valores e eu faço a conta.';else{o.lv=ms<=M?(pc&&pc>30?'mid':'ok'):ms<=24?'mid':'no';o.tx=`Você termina em cerca de ${ms} ${ms>1?'meses':'mês'}, sem contar juros${pc?`. São ${pc}% do que entra`:''}.${ms>M?` Até dezembro, dá para pagar ${brl(al)}.`:''}${o.lv==='no'?' Negociar antes muda essa conta.':''}`}
-  o.passos=[p1,`Listar todas, com valor e juros, até ${fdt(d(7))}`,`Negociar a mais cara até ${fdt(d(30))}`,...(q.mes?[`Pagar ${brl(q.mes)} por mês`,`Chegar à metade até ${fdt(d(Math.min(ms*15,W*7/2)|0))}`]:[])];
+  o.passos=[p1,`Listar todas, com valor e juros, até ${fdt(d(7))}`,`Negociar a mais cara até ${fdt(d(30))}`,...(q.mes?[`Pagar ${brl(q.mes)} por mês`,...vQr(ini,40).filter(e=>e<fim&&diff(ini,e)<ms*30).map(e=>`Ter pago ${brl(Math.min(q.tem,q.mes*Math.round(diff(ini,e)/30.4)))} até ${fdt(e)}`),ms<=M?`Quitar tudo até ${fdt(d(ms*30.4|0))}`:`Ter pago ${brl(al)} até ${fdt(fim)}`]:[])];
  }else{
   const s=c.st.slice(Math.min(+q.sit,c.st.length-1)),D=Math.min(q.m*30.4,diff(ini,fim));o.wk=60;o.n=v;o.k0=d(D|0);o.lv=s.length/q.m<=1.5?'ok':s.length/q.m<=3?'mid':'no';o.tx=`${s.length} ${s.length>1?'passos':'passo'} até ${fdt(o.k0)}. `+(o.lv==='ok'?'Dá tempo de fazer com calma.':o.lv==='mid'?'É justo. Reserve uma hora por semana.':'Está apertado. Um mês a mais deixa mais leve.');if(o.lv==='no')o.sug=['Dar mais um mês',{m:q.m+1}];
   o.passos=[...(+q.sit?[]:[p1]),...s.map((t,i)=>`${t}, até ${fdt(d(D*(i+1)/s.length|0))}`)];
@@ -114,12 +121,12 @@ function vPlano(r,k,ini=vBase()){
 const vH=m=>m<60?m+' min':`${Math.floor(m/60)}h${m%60?String(m%60).padStart(2,'0'):''}`;
 /* Ordem e folego: o que comeca agora e o que espera, conforme o tempo livre dela */
 function vOrd(r){
- const cap0=+(r.a.livre||30)*6,l=vFei(r).filter(k=>vG(r,k)).map(k=>({k,s:(10-vNota(r,k))+(vX(r,k).esp==='ab'?2:0)})).sort((a,b)=>b.s-a.s),dep=add(vBase(),84),L=[];let t=0,tot=0;
- for(const{k}of l){let p=vPlano(r,k);tot+=p.wk;const ag=!L.length||t+p.wk<=cap0;if(ag)t+=p.wk;else if(dep<VY()+'-11-01')p=vPlano(r,k,dep);L.push({...p,ag})}
+ const cap0=+(r.a.livre||30)*6,l=vFei(r).filter(k=>vG(r,k)).map(k=>({k,s:(10-vNota(r,k))+(vX(r,k).esp==='ab'?2:0)})).sort((a,b)=>b.s-a.s),q0=vQ(vIni(r)),dep=q0<3?vQi(q0+1):'',L=[],gg=z=>r.go?.[z]||vJa(z);l.sort((a,b)=>!!gg(b.k+'.'+vX(r,b.k).meta)-!!gg(a.k+'.'+vX(r,a.k).meta));let t=0,tot=0;
+ for(const{k}of l){let p=vPlano(r,k);tot+=p.wk;const ag=!dep||!L.length||!!gg(k+'.'+p.gid)||t+p.wk<=cap0;if(ag)t+=p.wk;else p=vPlano(r,k,dep);L.push({...p,ag})}
  return{L,t,tot,cap0,dep};
 }
 function vMetas(r){
- const l=vOrd(r).L.map(p=>({id:p.k+'.'+p.gid,n:p.n,st:p.ag?[p.passos[0],...(p.lim?[`Abrir espaço: ${p.lim.toLowerCase()}`]:[]),...p.passos.slice(1)]:[`Começar em ${fmt(add(vBase(),84),{month:'long'})}`,...p.passos],k:p.k0,hab:p.ag?p.hab:null,rs:p.rs,se:p.se,fin:p.fin,p}));
+ const l=vOrd(r).L.map(p=>({id:p.k+'.'+p.gid,n:p.n,q:p.ag?vQ(vIni(r)):vQ(vIni(r))+1,st:p.ag?[p.passos[0],...(p.lim?[`Abrir espaço: ${p.lim.toLowerCase()}`]:[]),...p.passos.slice(1)]:[`Começar em ${MESN[+vQi(vQ(vIni(r))+1).slice(5,7)-1]}`,...p.passos],k:p.k0,hab:p.ag?p.hab:null,rs:p.rs,se:p.se,fin:p.fin,p}));
  return[...l,...(r.own||[])].map(m=>({...m,...r.ed?.[m.id]}));
 }
 /* O que se repete entre as areas */
@@ -148,12 +155,12 @@ function vEspera(r){
  const d=virDia(),y=VY(),q=VQ1(y-1),f=q.slice(0,d).filter(x=>!vTem(r,x)),i=r.w!=null&&r.w<d?r.w:Math.max(0,f.length?q.indexOf(f[f.length-1]):d-1),x=q[i],ab=fmt(add(virD0(),VIR_D),{day:'numeric',month:'long'}),ft=VIR_D+1-d;
  return ban('questionario',VNOME,`Abre em ${ab}. ${ft===1?'Falta 1 dia':`Faltam ${ft} dias`}.`)+`<div class="vw"><section class="cd0 vq"><p class="vkh">Aquecimento, dia ${i+1} de ${VIR_D}</p><h2>${x.t}</h2>${x.s?`<p class="m">${x.s}</p>`:''}${fld('g',r.a[x.id],x)}<p class="m">Salvo enquanto você responde. Já conta para o seu questionário.</p></section>
  <div class="vd" role="group" aria-label="Dias do aquecimento">${q.map((z,j)=>`<button data-a="vrW" data-v="${j}" ${j>=d?'disabled':''} aria-current="${j===i}" aria-label="Dia ${j+1}${vTem(r,z)?', respondido':''}">${vTem(r,z)?ic('check'):j+1}</button>`).join('')}</div>
- <section class="vl0"><h2 class="hx">O que vem em ${ab}</h2><ul>${[['A flor da sua vida','Cada área é uma pétala. Você vê onde está e cuida de uma por vez.'],['Metas com números reais','Quanto você faz hoje, quanto quer e se cabe na rotina e no bolso.'],['O que se repete','A causa que aparece em várias áreas e por onde começar.'],['Seu plano de 90 dias','O que fazer esta semana, em 30 e em 90 dias. Direto para Metas.']].map(([a,b])=>`<li><b>${a}</b><span class="m">${b}</span></li>`).join('')}</ul></section></div>`;
+ <section class="vl0"><h2 class="hx">O que vem em ${ab}</h2><ul>${[['A flor da sua vida','Cada área é uma pétala. Você vê onde está e cuida de uma por vez.'],['Metas com números reais','Quanto você faz hoje, quanto quer e se cabe na rotina e no bolso.'],['O que se repete','A causa que aparece em várias áreas e por onde começar.'],['Seu ano em quatro estações','O que fazer esta semana e o ano inteiro, de três em três meses.']].map(([a,b])=>`<li><b>${a}</b><span class="m">${b}</span></li>`).join('')}</ul></section></div>`;
 }
 const vEst=()=>`<details class="vme"><summary>De onde vem este método</summary><p>O ${VMET} parte da parábola do semeador, em Mateus 13. O caminho é nosso. As técnicas vêm de pesquisas sobre metas e de autores cristãos que pensaram a vida com ordem diante de Deus.</p><h3>Autores cristãos</h3><ul>${VINS.map(e=>`<li><b>${e[0]}</b><p>${e[1]}</p><a href="${e[2]}" target="_blank" rel="noopener">Conhecer</a></li>`).join('')}</ul><h3>Pesquisas</h3><ul>${EST.map(e=>`<li><b>${e[0]}</b><p>${e[1]}</p><a href="${e[3]}" target="_blank" rel="noopener">${e[2]}</a></li>`).join('')}</ul><p class="m">Os autores e pesquisadores citados não participaram deste planner.</p></details>`;
 const vComeu=r=>!!(r.vp||r.g0);
 function vIntro(r){
- const y=VY(),c=vComeu(r);return ban('questionario',VNOME,'')+`<div class="vw"><section class="cd0 vq vst0">${vEmb()}<h1>${c?'Continue de onde parou':`Vamos planejar o seu ${y}?`}</h1><p>${c?'Suas respostas estão guardadas.':`Você responde perguntas rápidas sobre ${y-1}. No final, recebe suas metas prontas e o plano dos próximos 90 dias.`}</p><button class="btn" data-a="${c?'vrC':'vrI'}">${c?'Continuar':'Responder o questionário'}</button><p class="m">${c?'':'Cerca de 10 minutos. Dá para parar e voltar.'}${demo?' Aqui é o exemplo. As respostas somem ao fechar.':''}</p></section>${vCartas()}</div>`;
+ const y=VY(),c=vComeu(r);return ban('questionario',VNOME,'')+`<div class="vw"><section class="cd0 vq vst0">${vEmb()}<h1>${c?'Continue de onde parou':`Vamos planejar o seu ${y}?`}</h1><p>${c?'Suas respostas estão guardadas.':`Você responde perguntas rápidas sobre ${y-1}. No final, recebe suas metas e o seu ${y} inteiro planejado, uma estação por vez.`}</p><button class="btn" data-a="${c?'vrC':'vrI'}">${c?'Continuar':'Responder o questionário'}</button><p class="m">${c?'':'Cerca de 10 minutos. Dá para parar e voltar.'}${demo?' Aqui é o exemplo. As respostas somem ao fechar.':''}</p></section>${vCartas()}</div>`;
 }
 /* Flor sem nomes, so enfeite */
 const vEmb=()=>`<svg class="vem" width="120" height="120" viewBox="-60 -60 120 120" aria-hidden="true">${[...Array(10)].map((_,i)=>`<path class="pet on" transform="rotate(${i*36}) scale(.5)" d="M0 0C-31-26-33-82 0-104 33-82 31-26 0 0z"/>`).join('')}<circle r="5" class="fl1"/></svg>`;
@@ -206,11 +213,47 @@ const vJa=id=>VD().metas.some(m=>m.vi===VY()+'.'+id);
 const vSel=r=>vMetas(r).filter(m=>(r.sel||[]).includes(m.id)&&!vJa(m.id));
 const vCta=r=>{const n=vSel(r).length;return`<button class="btn" data-a="vrM" ${n?'':'disabled'}>${n?`Levar ${n} ${n>1?'metas':'meta'} para o planner`:'Marque suas metas'}</button>`};
 function vCartas(){return Object.entries(VD().vir||{}).filter(([y,r])=>r.fim&&r.a.carta?.trim()).map(([y,r])=>{const ab=y+'-12-01',ok=now()>=ab;return`<section class="cd0 vc ${ok?'':'fe'}">${ok?`<h2>Sua carta de ${esc(fmt(r.fim,{month:'long',year:'numeric'}))}</h2><p class="vct">${esc(r.a.carta)}</p>`:`${ic('mail')}<div><h2>Sua carta está guardada</h2><p class="m">Abre em 1 de dezembro de ${y}.</p></div>`}</section>`}).join('')}
+/* Ano em quatro estacoes. Meta que ja foi para o planner mostra os passos de la */
+function vAno(r){
+ const y=VY(),hj=vQ(vBase()),q0=Math.min(r.q0??vQ(vIni(r)),hj),by=[[],[],[],[]];
+ for(const m of vMetas(r)){const re=VD().metas.find(z=>z.vi===y+'.'+m.id),q=m.q??hj,l=re?re.st.map(z=>[z.t,z.d||!!re.ok]):m.st.map(t=>[t,0]),nm=m.p?vaC(m.p.k):'Sua meta';let at=q;for(const[t,d]of l){at=Math.max(re?0:q,vQt(t,at));by[at].push({id:m.id,nm,t,d})}}
+ const li=l=>{let u='';return`<ul>${l.map(z=>{const c=u===z.id?'':`<span class="m">${esc(z.nm)}</span>`;u=z.id;return`<li class="${z.d?'ok':''}">${c}${esc(z.t)}</li>`}).join('')}</ul>`};
+ const at=by.slice(0,hj+1).flat().filter(z=>!z.d),vi={},sm=[],rs=[];for(const z of at){const n=vi[z.id]=(vi[z.id]||0)+1;(n===1||(n===2&&z.t.startsWith('Abrir espaço'))?sm:rs).push(z)}
+ const fd=fdt(vQf(hj)),E=ESTQ[hj];
+ return`<section class="v4e"><div class="hx"><h2>Seu ${y} em quatro estações</h2><p class="m">Você foca em uma por vez. A cada três meses, revê e ajusta.</p></div>
+ <article class="cd0 v4a"><div><span class="vkr">Agora, ${E[1].toLowerCase()}</span><h3>${E[0]}</h3><p>${E[2]}</p></div>${at.length?`<div class="v2"><div><h4>Esta semana</h4>${li(sm)}</div>${rs.length?`<div><h4>Até ${fd}</h4>${li(rs)}</div>`:''}</div>`:'<p class="m">Tudo desta estação está feito.</p>'}</article>
+ <div class="v3">${[0,1,2,3].filter(i=>i>=q0&&i!==hj).map(i=>`<article class="${i<hj?'v4p':''}"><span class="m">${ESTQ[i][1]}</span><h3>${ESTQ[i][0]}</h3><p>${ESTQ[i][2]}</p>${i<hj?'<p class="m">Estação concluída.</p>':by[i].length?li(by[i]):'<p class="m">Você define na revisão.</p>'}</article>`).join('')}</div></section>`;
+}
+/* Revisao de cada estacao */
+const vLig=r=>VD().metas.filter(m=>String(m.vi||'').startsWith(VY()+'.')&&!m.ok);
+const vTri=r=>{if(!vOk(r)||now()<VY()+'-01-01'||!vLig(r).length)return false;const h=vQ(now());return h>(r.q??vQ(r.ini||(r.fim<VY()+'-01-01'?VY()+'-01-01':r.fim)))};
+const vNov=r=>vMetas(r).filter(m=>m.p&&!vJa(m.id));
+const TRI=[['bem','Está indo bem'],['leve','Está pesada'],['zero','Parei'],['ok','Já concluí']];
+function vRev(r){
+ const E=ESTQ[vQ(now())],w=r.rvw||{},n=vNov(r);
+ return`<div class="vw vp"><section class="vq" data-q="rev"><p class="vkh">Nova estação: ${E[0]}</p><h1>Como está cada meta?</h1><p class="m">Eu ajusto o plano pela sua resposta.</p>${vLig(r).map(m=>`<div class="vf"><p class="vl">${esc(m.n)}</p><p class="m">${Math.round(progM(m)*100)}% dos passos feitos</p><div class="vo">${TRI.map(([k,t])=>pr('vrR',m.id+'|'+k,w[m.id]===k,`<span>${t}</span>`,'')).join('')}</div></div>`).join('')}${n.length?`<div class="vf"><p class="vl">Quer começar alguma agora?</p><div class="vo lg">${n.map(m=>pr('vrR','n.'+m.id+'|1',!!w['n.'+m.id],`<span>${esc(m.n)}</span>`,'')).join('')}</div></div>`:''}</section>${vPe('Depois','Ajustar meu plano')}</div>`;
+}
+/* Aplica a resposta: refaz os passos que faltam, mantem os feitos */
+function vRevF(r){
+ const w=r.rvw||{},y=VY(),l=vLig(r);if(l.some(m=>!w[m.id])){toast('Responda todas as metas');return false}
+ const mt=G('financas').mt||[];r.q=vQ(now());r.ini=now();
+ for(const m of l){const a=w[m.id],[,k,g]=m.vi.split('.');if(a==='ok'){m.ok=now();continue}if(a==='bem')for(const z of m.st||[])if(vQt(z.t,9)<r.q)z.d=true;if(k==='o'||vX(r,k).meta!==g)continue;if(a==='bem'){const p=vPlano(r,k),h=p?.tp==='F'&&p.hab&&live().find(x=>norm(x.title)===norm(p.hab[1].title)),q=h&&vNum(r,k).meta;if(h)h.freq=q>=7?{t:'daily'}:{t:'week',n:q};continue}
+  const G0=vG(r,k);if(!G0)continue;const tp=G0[2],q=vNum(r,k),n=(vW(r,k).num??={}),va=vPlano(r,k),fi=va.fin&&mt.find(x=>norm(x.n)===norm(va.fin.n)),ce=x=>Math.round(x/100)*100||100;
+  if(tp==='F'){if(a==='leve')n.meta=Math.max(1,Math.ceil(q.meta*.6));n.hoje=a==='zero'?0:Math.min(q.hoje||1,n.meta??q.meta)}
+  else if(tp==='N'&&a==='leve')n.meta=Math.max(1,Math.ceil(q.meta*.7));
+  else if(tp==='G'){if(fi)n.tem=fi.v||0;if(a==='leve')n.quer=Math.max(ce(n.tem??q.tem)+100,ce(q.quer*.75))}
+  else if(tp==='D'&&a==='leve')n.mes=Math.max(10,Math.round(q.mes*.07)*10);
+  else if(tp==='R'&&a==='leve')n.quer=Math.max(ce(q.renda)+100,ce(q.renda+(q.quer-q.renda)*.6));
+  else if(tp==='P'){n.m=12;if(!['0','1'].includes(q.sit))n.sit='1'}
+  const p=vPlano(r,k);if(!p)continue;const fe=m.st.filter(z=>z.d),ft=new Set(fe.map(z=>z.t));if(r.ed)delete r.ed[k+'.'+g];m.n=p.n;m.k=p.k0;m.rs=p.rs;m.st=[...fe,...p.passos.filter(t=>!ft.has(t)&&!(tp==='P'&&fe.some(z=>z.t.split(', até')[0]===t.split(', até')[0]))).map(t=>({t,d:false}))];
+  if(fi&&p.fin)fi.al=p.fin.al;const h=p.hab&&live().find(x=>norm(x.title)===norm(p.hab[1].title));if(h){h.freq=p.hab[1].freq;if(p.hab[1].target)h.target=p.hab[1].target}}
+ const nv=Object.keys(w).filter(z=>z.startsWith('n.')&&w[z]).map(z=>z.slice(2));r.sel=(r.sel||[]).filter(z=>vJa(z)||String(z).startsWith('o.'));for(const z of nv){(r.go??={})[z]=1;r.sel.push(z)}
+ delete r.rvw;if(nv.length)vLeva(r,nv);save('vida');save();save('financas');vP=null;toast('Plano ajustado para a nova estação');return true}
 /* Resultado */
 function vRes(r){
  const y=VY(),a=r.a,O=vOrd(r),C=vCau(r),J=vAju(r),f=vFei(r).sort((p,q)=>vNota(r,p)-vNota(r,q)),M=vMetas(r),s=r.sel||[],d=DES.find(x=>x[0]===a.des),pw=a.palN,ag=O.L.filter(p=>p.ag),dp=O.L.filter(p=>!p.ag),c1=C[0],nm=(l,o)=>(l||[]).map(k=>o.find(x=>x[0]===k)?.[1].toLowerCase()).filter(Boolean).join(', ').replace(/, ([^,]*)$/,' e $1');
  const FC=(k)=>vFs(k,vCtx(r)).filter(z=>vX(r,k).f?.[z[0]]!=null).sort((p,q)=>vX(r,k).f[p[0]]-vX(r,k).f[q[0]]);
- return ban('questionario',VNOME,`Seu retrato de ${y-1} e o plano de ${y}.`)+`<div class="vr">
+ return ban('questionario',VNOME,`Seu retrato de ${y-1} e o plano de ${y}.`)+`<div class="vr">${vTri(r)?virH():''}
  <section class="cd0 vrt"><div>${flor(r,'blo')}</div><div class="g"><h2 class="vbg">${a.pal?`Seu ano de <em>${esc(a.pal.toLowerCase())}</em>`:`Seu ${y-1}`}</h2>${a.ocu?.length?`<p>Seu tempo foi para ${nm(a.ocu,OCU)}${a.ocq==='nao'?', e não era o que você queria':a.ocq==='parte'?', em parte como você queria':''}.${a.dre?.length?` O que mais pesou: ${nm(a.dre,DRE)}.`:''}</p>`:''}${a.orgulho?.trim()?`<blockquote>${esc(a.orgulho.trim())}<cite>Onde você cresceu</cite></blockquote>`:''}${a.guardar?.trim()?`<blockquote>${esc(a.guardar.trim())}<cite>Sua gratidão</cite></blockquote>`:''}</div></section>
  ${M.some(m=>m.rs)?`<section class="vrr"><div class="hx"><h2>Suas resoluções</h2><p class="m">Ajuste com as suas palavras. Elas voltam toda semana, na Revisão.</p></div>${M.filter(m=>m.p).map(m=>`<label><span class="m">${vaN(m.p.k)}</span><textarea data-i="vrT" data-v="${m.p.k}|rs" maxlength="300" rows="2">${esc(m.rs)}</textarea></label>`).join('')}</section>`:''}
  <section><div class="hx"><h2>Sua realidade hoje</h2><p class="m">O que foi, o porquê e o que está por trás.</p></div><div class="vrl">${f.map(k=>{const x=vX(r,k),R=vRai(r,k),F=FC(k);return`<article><div class="vrn"><b>${vNota(r,k)/2}<small>de 5</small></b><div><h3>${vaN(k)}</h3><span class="m">${{ab:'Abaixo do esperado',de:'Dentro do esperado',ac:'Além do esperado'}[x.esp]}</span></div></div><div>${F.length?`<p><span class="m">Ponto mais frágil</span>${F[0][1]}: ${F[0][2][x.f[F[0][0]]].toLowerCase()}</p>`:''}</div><div>${R?`<p><span class="m">Por quê</span>${R.t}${R.r?`. ${R.r[1]}.`:''}</p>`:x.aj?.length?`<p><span class="m">O que ajudou</span>${x.aj.map(j=>AJU.find(z=>z[0]===j)[1]).join(', ')}</p>`:''}</div>${x.dif?.trim()?`<blockquote>${esc(x.dif.trim())}</blockquote>`:''}</article>`}).join('')}</div>${vX(r,'mente').ok&&(vNota(r,'mente')<=2)?'<p class="vaj">Se os dias estiverem pesados, fale com alguém de confiança ou um profissional. O CVV atende de graça, 24 horas, no 188.</p>':''}</section>
@@ -220,12 +263,12 @@ function vRes(r){
  <ul>${M.map(m=>{const ja=vJa(m.id),on=s.includes(m.id)||ja,p=m.p;return`<li class="${on?'on':''}"><button class="vck" data-a="vrS" data-v="${m.id}" aria-pressed="${on}" ${ja?'disabled':''}><i>${ic('check')}</i><span><small>${p?vaN(p.k)+(p.ag?'':`, a partir de ${fmt(O.dep,{month:'long'})}`):'Adicionada por você'}</small><b>${esc(m.n)}</b><span class="m">${ja?'Já está em Metas.':p?p.tx:''}</span></span>${p?vSelo(p.lv):''}</button><details data-k="${m.id}"><summary>Ver o plano</summary><ol>${m.st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${p?.mom?`<p><b>Quando:</b> ${p.mom.toLowerCase()}.</p>`:''}${m.se?`<p><b>Se travar:</b> ${esc(m.se)}</p>`:''}${m.hab?`<p class="m">Hábito que sustenta: ${esc(m.hab[1].title)}, ${m.hab[1].freq.t==='daily'?'todos os dias':vez(m.hab[1].freq.n)}.</p>`:''}${p?.k==='fe'?`<div class="vje"><h3>Como estudar a passagem</h3><ol>${VJEN.map(z=>`<li><b>${z[0]}</b><span class="m">${z[1]}</span></li>`).join('')}</ol><p class="m">Inspirado em Jen Wilkin, Mulheres da Palavra.</p></div>`:''}${m.fin?'<p class="m">Também entra nas metas de Finanças.</p>':''}<div class="row wrap">${ja?'':`<button class="lk" data-a="vrE" data-v="${m.id}">${ic('pencil')}Ajustar texto e passos</button>`}${p?`<button class="lk" data-a="vrA3" data-v="${p.k}">${ic('sliders-horizontal')}Mudar os números</button>`:''}</div></details></li>`}).join('')}</ul>
  <form id="vrA" class="qa"><input id="vrAi" data-i="none" maxlength="120" placeholder="Adicionar uma meta minha" aria-label="Adicionar uma meta minha"><button class="btn o" aria-label="Adicionar meta">${ic('plus')}</button></form>
  <button type="button" class="sw" role="switch" data-a="vrH" aria-checked="${r.hab!==false}"><span>Criar também os hábitos que sustentam</span><i></i></button><div class="vcta">${vCta(r)}</div></section>
- <section><h2 class="hx">Seus próximos 90 dias</h2><div class="v3 v90">${[['Esta semana',ag.flatMap(p=>[[p.k,p.passos[0]],...(p.lim?[[p.k,'Abrir espaço: '+p.lim.toLowerCase()]]:[])])],['Em 30 dias',ag.map(p=>[p.k,p.passos[1]]).filter(z=>z[1])],['Em 90 dias',[...ag.map(p=>[p.k,p.passos[Math.min(p.passos.length-1,p.tp==='F'?9:3)]]),...dp.map(p=>[p.k,'Começar: '+p.n])].filter(z=>z[1])]].map(([t,l])=>`<article><h3>${t}</h3><ul>${l.map(([k,x])=>`<li><span class="m">${vaC(k)}</span>${esc(x)}</li>`).join('')}</ul></article>`).join('')}</div></section>
+ ${vAno(r)}
  <section class="v2">${pw?`<div class="vpw"><span class="m">Sua virtude de ${y}</span><b>${esc(pw)}</b>${VIRT[pw]?`<p>${VIRT[pw][0]} <span class="m">${VIRT[pw][1]}.</span></p><p class="vnt"><span class="m">Pergunta para a noite</span>${VIRT[pw][2]}</p>`:''}</div>`:''}${d?`<div class="vpw"><span class="m">Seu jeito de manter</span><h3>${d[2]}</h3><p>${d[3]}</p></div>`:''}</section>
  ${(()=>{const k=f[0],[id,pv]=MUA[k]||MUA.corpo,[n,q,t,fr]=MUL[id];return`<section class="vmu"><span class="m">Uma mulher para caminhar com você em ${vaL(k)}</span><h2>${n}</h2><p class="m">${q}</p>${fr?`<blockquote>${fr}</blockquote>`:''}<p>${t}</p><p><b>${pv}</b></p></section>`})()}
  <section><div class="hx"><h2>O caminho que você fez</h2><p class="m">${VMET}. Em cada área, cinco passos.</p></div><ol class="v5 v5b">${P5.map((p,i)=>`<li><i>${i+1}</i><div><b>${p[0]}</b><span class="m">${p[2]}</span></div></li>`).join('')}</ol><blockquote class="vbb">E não nos cansemos de fazer o bem, porque a seu tempo colheremos, se não desistirmos.<cite>Inspirado em Gálatas 6.9</cite></blockquote></section>${vCartas()}${vEst()}<div class="row wrap"><button class="lk" data-a="vrH0">${ic('pencil')}Responder outra área</button>${VD().metas.length?`<button class="lk" data-a="goM" data-v="metas">${ic('target')}Ver minhas metas</button>`:''}</div></div>`;
 }
-VN.questionario=()=>{const r=VR();if(!virOk())return vEspera(r);if(vP)return vP.v==='hub'?vHub(r):vP.v==='not'?vNot(r):vP.v==='area'?vArea(r):vGer(r);return vOk(r)?vRes(r):vIntro(r)};
+VN.questionario=()=>{const r=VR();if(!virOk())return vEspera(r);if(vP)return vP.v==='hub'?vHub(r):vP.v==='not'?vNot(r):vP.v==='rev'?vRev(r):vP.v==='area'?vArea(r):vGer(r);return vOk(r)?vRes(r):vIntro(r)};
 /* Convite na tela Hoje. Some depois que as metas vao para o planner. */
 function virH(){
  if(!verM('questionario'))return'';const r=VR(),y=VY(),c=(t,s,b)=>`<button class="vhj" data-a="goM" data-v="questionario"><span><small>${VNOME} ${y}</small><b>${t}</b><span class="m">${s}</span></span><em>${b}${ic('chevron-right')}</em></button>`;
@@ -233,17 +276,24 @@ function virH(){
  if(+now().slice(5,7)>3&&+now().slice(5,7)<11&&!r.g0&&!r.fim&&virDia()>45)return''; // fora da virada do ano, o convite fica so nas primeiras semanas de uso
  if(!virOk()){const q=VQ1(y-1)[virDia()-1];return vTem(r,q)?c('Pergunta de hoje respondida',`Abre em ${fmt(add(virD0(),VIR_D),{day:'numeric',month:'long'})}.`,'Ver'):c(q.t,`Aquecimento, dia ${virDia()} de ${VIR_D}.`,'Responder')}
  const n=vFei(r).length;if(!vOk(r))return c(vComeu(r)?'Continue de onde parou':`Vamos planejar o seu ${y}?`,vComeu(r)?'Suas respostas estão guardadas.':'Responda ao questionário e receba suas metas.',vComeu(r)?'Continuar':'Responder');
+ if(vTri(r))return`<button class="vhj" data-a="vrV"><span><small>Nova estação: ${ESTQ[vQ(now())][0]}</small><b>Como estão as suas metas?</b><span class="m">Uma revisão curta para ajustar o plano.</span></span><em>Rever${ic('chevron-right')}</em></button>`;
  return VD().metas.some(m=>String(m.vi||'').startsWith(y+'.'))?'':c('Seu plano está pronto','Escolha as metas que vão para o planner.','Ver');
 }
 
 /* ---------- Acoes ---------- */
+function vLeva(r,so){
+ const l=vSel(r).filter(m=>!so||so.includes(m.id)),y=VY();if(!l.length)return null;const tinha=VD().metas.some(m=>m.star&&!m.ok),nov=l.map((m,i)=>({id:uid(),n:m.n,h:'ano',k:m.k,star:!i&&!tinha,p:0,ok:'',st:m.st.map(t=>({t,d:false})),vi:y+'.'+m.id,rs:m.rs||'',se:m.se||''})),hs=[],mt=G('financas').mt??=[],fs=[];
+ if(r.hab!==false)for(const m of l){if(!m.hab)continue;const[a,h]=m.hab;if([...live(),...hs].some(x=>norm(x.title)===norm(h.title)))continue;const ar=S.main.areas.find(x=>x.id===a);if(ar)ar.on=true;hs.push(newHabit({...h,kw:[norm(h.title)]},a))}
+ for(const m of l)if(m.fin&&!mt.some(x=>norm(x.n)===norm(m.fin.n)))fs.push({id:uid(),...m.fin});
+ VD().metas.push(...nov);S.main.habits.push(...hs);mt.push(...fs);return{nov,hs,fs}
+}
 const vTopo=()=>{fresh=true;render();scrollTo(0,0)};
 const vAlvo=(r,s)=>s==='g'?r.a:vW(r,s);
-function vFecha(r){r.fim=now();vP=null;const ja=new Set(r.vis||[]);for(const p of vOrd(r).L){const id=p.k+'.'+p.gid;if(!ja.has(id)&&p.ag)(r.sel??=[]).includes(id)||r.sel.push(id);ja.add(id)}r.vis=[...ja]}
+function vFecha(r){r.fim=now();r.ini??=vBase();r.q0??=vQ(r.ini);vP=null;const ja=new Set(r.vis||[]);for(const p of vOrd(r).L){const id=p.k+'.'+p.gid;if(!ja.has(id)&&p.ag)(r.sel??=[]).includes(id)||r.sel.push(id);ja.add(id)}r.vis=[...ja]}
 /* Proxima area da fila ou as perguntas finais */
 const vSeg=r=>{const k=(r.foco||[]).find(z=>!vX(r,z).ok);return k?{v:'area',k,i:0}:{v:'fim',i:0}};
 function vProx(){
- const r=VR(1);
+ const r=VR(1);if(vP.v==='rev'){if(vRevF(r))vTopo();return}
  if(vP.v==='ini'){const q=vINI(VY())[vP.i];if(q.f.some(f=>f.req&&!vTem(r,f)))return toast('Diga quanto tempo livre você tem');if(vP.i>=vINI(VY()).length-1)vP={v:'not'};else vP.i++}
  else if(vP.v==='not'){const f=vAs(r).filter(x=>!vX(r,x[0]).nota);if(f.length)return toast(f.length>1?`Faltam ${f.length} áreas`:`Falta ${f[0][2]}`);r.g0=1;if(r.fim)vP={v:'hub'};else{if(!r.foco||r.nm){const d=(r.foco||[]).filter(k=>vX(r,k).ok);r.foco=[...d,...vFoc(r).filter(k=>!d.includes(k))].slice(0,3)}delete r.nm;vP=vSeg(r)}}
  else if(vP.v==='fim'){if(vP.i>=2)vFecha(r);else vP.i++}
@@ -270,8 +320,11 @@ vrN(k,b){const r=VR(1);vW(r,k).nota=+b.dataset.n*2;r.nm=1;save('vida');for(const
 vrC(){const r=VR();vP=r.vp?{...r.vp}:{v:'not'};if(vP.k&&!vAs(r).some(x=>x[0]===vP.k))vP=vSeg(r);vTopo()},
 vrN0(){vP={v:'not'};vTopo()},
 vrX(v){const c=VR().xa?.find(x=>x.id===v);ask(c?'Sua área':'Criar a minha área',[['n','Nome da área','text',c?.n||'','req']],o=>{const r=VR(1),n=cap(o.n.trim()).slice(0,28);if(!n)return;if(c)r.xa.find(x=>x.id===v).n=n;else{const id='x'+uid();(r.xa??=[]).push({id,n});vW(r,id).meta='own'}save('vida');render()},c?['Excluir área',()=>{const r=VR(1);r.xa=r.xa.filter(x=>x.id!==v);delete r.ar[v];vP={v:'hub'};save('vida');vTopo()}]:undefined)},
+vrR(v){const[i,k]=v.split('|'),w=VR(1).rvw??={};if(i.startsWith('n.')){if(w[i])delete w[i];else w[i]=1}else w[i]=k;save('vida');render()},
+vrV(){vP={v:'rev'};if(view==='questionario')vTopo();else go('questionario')},
 vrB(){
  const r=VR(),fo=r.foco||[];
+ if(vP.v==='rev'){vP=null;return vTopo()}
  if(vP.v==='ini'){if(vP.i)vP.i--;else vP=null}
  else if(vP.v==='not')vP=r.fim?{v:'hub'}:{v:'ini',i:vINI(VY()).length-1};
  else if(vP.v==='fim'){if(vP.i)vP.i--;else vP=r.fim||!fo.length?{v:'hub'}:{v:'area',k:fo[fo.length-1],i:5}}
@@ -297,9 +350,6 @@ vrS(v,b){const r=VR(1),s=r.sel??=[];if(s.includes(v))s.splice(s.indexOf(v),1);el
 vrH(){const r=VR(1);r.hab=r.hab===false;save('vida');render()},
 vrE(v){const m=vMetas(VR()).find(x=>x.id===v),own=v.startsWith('o.');ask('Ajustar meta',[['n','O que você quer alcançar','text',m.n,'req'],['k','Prazo','date',m.k],['st','Passos, um por linha','area',m.st.join('\n'),1500]],o=>{const r=VR(1);(r.ed??={})[v]={n:o.n.trim(),k:o.k||m.k,st:o.st.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,30)};if(!(r.sel??=[]).includes(v))r.sel.push(v);save('vida');render();toast('Meta ajustada')},own?['Excluir meta',()=>{const r=VR(1);r.own=r.own.filter(x=>x.id!==v);r.sel=(r.sel||[]).filter(x=>x!==v);save('vida');render()}]:undefined)},
 vrM(){
- const r=VR(1),l=vSel(r),y=VY();if(!l.length)return;const tinha=VD().metas.some(m=>m.star&&!m.ok),nov=l.map((m,i)=>({id:uid(),n:m.n,h:'ano',k:m.k,star:!i&&!tinha,p:0,ok:'',st:m.st.map(t=>({t,d:false})),vi:y+'.'+m.id,rs:m.rs||'',se:m.se||''})),hs=[],mt=G('financas').mt??=[],fs=[];
- if(r.hab!==false)for(const m of l){if(!m.hab)continue;const[a,h]=m.hab;if([...live(),...hs].some(x=>norm(x.title)===norm(h.title)))continue;const ar=S.main.areas.find(x=>x.id===a);if(ar)ar.on=true;hs.push(newHabit({...h,kw:[norm(h.title)]},a))}
- for(const m of l)if(m.fin&&!mt.some(x=>norm(x.n)===norm(m.fin.n)))fs.push({id:uid(),...m.fin});
- VD().metas.push(...nov);S.main.habits.push(...hs);mt.push(...fs);save('vida');if(hs.length)save();if(fs.length)save('financas');go('metas');
+ const r=VR(1),z=vLeva(r);if(!z)return;const{nov,hs,fs}=z;save('vida');if(hs.length)save();if(fs.length)save('financas');go('metas');
  toast(`${nov.length} ${nov.length>1?'metas':'meta'}${hs.length?` e ${hs.length} ${hs.length>1?'hábitos':'hábito'}`:''} no planner`,()=>{const a=new Set(nov.map(x=>x.id)),b=new Set(hs.map(x=>x.id)),c=new Set(fs.map(x=>x.id));VD().metas=VD().metas.filter(x=>!a.has(x.id));S.main.habits=S.main.habits.filter(x=>!b.has(x.id));G('financas').mt=G('financas').mt.filter(x=>!c.has(x.id));save('vida');save();save('financas');go('questionario')})}});
 PF.vrA=()=>{const e=$('#vrAi'),n=e.value.trim();if(!n)return;const r=VR(1),y=VY(),id='o.'+uid();(r.own??=[]).push({id,n:cap(n),st:['Escrever o resultado com número e data','Fazer o primeiro passo esta semana','Rever daqui a um mês'],k:y+'-12-31'});(r.sel??=[]).push(id);save('vida');render();$('#vrAi').focus({preventScroll:true})};
