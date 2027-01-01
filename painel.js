@@ -289,7 +289,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('keydown',e=>{const a=e.target.closest?.('.alc');if(!a||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const l=a.parentElement,b=l.parentElement;if(e.key==='ArrowUp')l.previousElementSibling?.before(l);else l.nextElementSibling?.after(l);a.focus();arrS(b)});
 
 function demoPainel(){
- demoQuest();
+ 
  S.main.boards.forEach(b=>b.home=false);S.main.boards.unshift(fotosB());
  const t=now(),m=monday(t),y=t.slice(0,4),x=(n,h,k,st,star)=>({id:uid(),n,h,k,star:!!star,p:0,ok:'',st:st.map(([a,d])=>({t:a,d:!!d}))});
  VD().metas=[x('Voltar ao pilates','mes','',[['Escolher o estúdio',1],['Fazer a aula teste',1],['Quatro semanas seguidas']],1),x('Ler 12 livros','ano',y+'-12-31',[['Primeiro trimestre',1],['Segundo trimestre',1],['Terceiro trimestre',1],['Quarto trimestre']]),x('Viagem de férias','ano',add(t,75),[['Definir o destino',1],['Comprar passagens'],['Reservar hotel']]),x('Morar perto do mar','vida','',[['Pesquisar bairros',1],['Montar a reserva']])];
