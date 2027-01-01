@@ -98,7 +98,7 @@ const WD=['D','S','T','Q','Q','S','S'],WN=['domingo','segunda','terça','quarta'
 
 /* Estado. S.main guarda perfil e hábitos. S.m guarda um bloco por mes. */
 const LS='meudiario:v1';
-const newMain=()=>({prefs:{look:3,name:'',pal:'grafite',mode:'claro',tit:'serif',cyOn:true,cyHome:true,cy:{goal:'acompanhar',len:28,per:5},wallHome:true,coverMode:'always',mods:{agenda:true,tarefas:true,mercado:true},planHome:true,planOpen:true,dayA:'07:00',dayB:'22:00',cSub:'',cTone:'claro',group:'time'},areas:clone(AREAS),habits:[],seasons:[],boards:[],reviews:{}});
+const newMain=()=>({prefs:{look:3,fe0:true,name:'',pal:'grafite',mode:'claro',tit:'serif',cyOn:true,cyHome:true,cy:{goal:'acompanhar',len:28,per:5},wallHome:true,coverMode:'always',mods:{agenda:true,tarefas:true,mercado:true},planHome:true,planOpen:true,dayA:'07:00',dayB:'22:00',cSub:'',cTone:'claro',group:'time'},areas:clone(AREAS),habits:[],seasons:[],boards:[],reviews:{}});
 const newS=()=>({main:newMain(),m:{},at:{},p:newPlan()});
 let S=newS(),demo=false,ready=false;
 let view='hoje',day=now(),filter='todos',range=30,heatH='',heatD='',radar=false,boardId='',edit=null,lastPct=0,popId='',ob=null,draft='',lastToday=now();
@@ -146,7 +146,7 @@ async function connect(){
   if(first&&ready&&!demo)for(const k of['main',...PARTS,...Object.keys(S.m)])if((S.at[k]||0)>(seen[k]||0))push(k);
  },()=>{cloud=false});
 }
-const fix=m=>{const n=newMain();return{...n,...m,fonts:m.fonts||[],prefs:{...n.prefs,...visual(m.prefs||{})}}};
+const fix=m=>{const n=newMain();if(m.areas?.length&&!m.prefs?.fe0&&!m.areas.some(a=>a.id==='fe'))m={...m,areas:[n.areas.find(a=>a.id==='fe'),...m.areas]};return{...n,...m,fonts:m.fonts||[],prefs:{...n.prefs,...visual(m.prefs||{}),fe0:true}}};
 const soft=()=>{const a=document.activeElement;if(edit||$('#dlg').open||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return;render()};
 
 /* Fotos: "a:" nuvem, "l:" aparelho, "art:" ilustracao */

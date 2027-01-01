@@ -2,6 +2,7 @@
 'use strict';
 /* Icones extras, somados em app.js */
 const ICN={
+'book-heart':'<path d="M16 8.2A2.22 2.22 0 0 0 13.8 6c-.8 0-1.4.3-1.8.9-.4-.6-1-.9-1.8-.9A2.22 2.22 0 0 0 8 8.2c0 .6.3 1.2.7 1.6A226.652 226.652 0 0 0 12 13a404 404 0 0 0 3.3-3.1 2.413 2.413 0 0 0 .7-1.7"/><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
 'compass':'<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/>',
 'mail':'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
 'pincel':'<path d="m14.6 17.9-10.7-2.9"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L17.4 9.6a.5.5 0 0 0 0 .7l.9 1a2.4 2.4 0 0 1 0 3.4l-.9.9a.5.5 0 0 1-.7 0L8.4 7.3a.5.5 0 0 1 0-.7l.9-.9a2.4 2.4 0 0 1 3.4 0l1 .9a.5.5 0 0 0 .7 0z"/><path d="M9 8c-1.8 2.7-4 3.5-6.6 4a.5.5 0 0 0-.3.8l7.3 8.9a1 1 0 0 0 1.2.2C12.8 20.4 16 16.8 16 15"/>',
@@ -27,7 +28,7 @@ const MENU=[ // do uso diario ao eventual. O gesto de deslizar segue esta mesma 
 ['dia','Dia a dia',[['agenda','Agenda','calendar-days'],['tarefas','Tarefas','circle-check'],['habitos','Hábitos','list-checks'],['diario','Diário','notebook-pen']]],
 ['bem','Bem estar',[['saude','Saúde','heart'],['autocuidado','Autocuidado','sparkles'],['ciclo','Meu ciclo','flower-2']]],
 ['org','Organização',[['financas','Finanças','wallet'],['alimentacao','Alimentação','utensils'],['mercado','Compras','shopping-basket'],['casa','Casa','house'],['listas','Listas','list']]],
-['plano','Planejamento',[['virada','Virada','compass'],['metas','Metas','target'],['revisao','Revisão','rotate-ccw'],['evolucao','Evolução','chart-no-axes-column'],['mural','Mural dos sonhos','images']]],
+['plano','Planejamento',[['questionario','Questionário','compass'],['metas','Metas','target'],['revisao','Revisão','rotate-ccw'],['evolucao','Evolução','chart-no-axes-column'],['mural','Mural dos sonhos','images']]],
 ['des','Desenvolvimento',[['estudos','Estudos','graduation-cap'],['leitura','Leitura','book-open']]]];
 const ITENS=MENU.flatMap(g=>g[2]);
 const verM=k=>k==='ciclo'?P().cyOn:P().mods[k]!==false;
@@ -46,7 +47,7 @@ function navH(){
 
 /* ---------- Titulos e faixas com foto ---------- */
 const ini=t=>`<span class="ini" aria-hidden="true">${t[0]}</span><span aria-hidden="true">${esc(t.slice(1))}</span>`;
-const tit=t=>`<h1 class="tt0" aria-label="${esc(t)}">${ini(t)}</h1>`;
+const tit=t=>`<h1 class="tt0${t[0]==='Q'?' tq':''}" aria-label="${esc(t)}">${ini(t)}</h1>`;
 /* Fundo e enfeite do topo. A escolha fica em prefs.fd, prefs.ef e prefs.fdT */
 /* [id, nome, tamanho, enfeites que combinam, cor do veu sem moldura] */
 const FUN=[['Neutros',[['liso','Liso','','laco perolas tulipas inicial'],['vichy','Vichy areia','352px','laco tulipas perolas clipe'],['vichycinza','Vichy cinza','352px','prata coracaoprata laco globo'],['listra','Listra areia','240px','clipe laco inicial estrela'],['toldo','Toldo areia','320px','alfinete concha laco clipe'],['dama','Xadrez areia','360px','halter cafe perolas prata'],['poa','Poá areia','300px','laco perolas margarida clipe'],['linho','Linho','256px','tulipas vela cafe inicial'],['lacos','Lacinhos areia','360px','laco perolas laco-rose vela'],['matelasse','Matelassê','360px','perolas batom laco coracaoprata'],['trico','Tricô','360px','vela cafe laco estrela'],['renda','Renda','auto 210px','inicial perolas laco tulipas'],['cetim','Cetim','cover','coracaoprata perolas globo laco'],['marmore','Mármore','cover','globo prata inicial halter']]],
@@ -157,10 +158,10 @@ function V_diario(){
 
 /* ---------- Metas ---------- */
 const HZ=[['mes','Este mês'],['ano','Este ano'],['vida','Longo prazo']];
-const metaC=m=>`<article class="cd0 mtc ${m.star?'st0':''}"><div class="row sp"><button class="n0" data-a="ms" data-v="${m.id}"><h2>${esc(m.n)}</h2><span class="m">${[m.star?'Prioridade':'',m.k?'Até '+fmt(m.k,{day:'numeric',month:'short',year:'numeric'}).replace(/\./g,''):''].filter(Boolean).join('. ')}</span></button><b class="pc0">${Math.round(progM(m)*100)}%</b></div><div class="bar"><i style="width:${progM(m)*100}%"></i></div>${m.st?.length?`<ul>${m.st.map((s,i)=>`<li class="${s.d?'ok':''}"><button class="mi" data-a="msS" data-v="${m.id}" data-n="${i}" aria-pressed="${!!s.d}"><i>${ic('check')}</i><span>${esc(s.t)}</span></button></li>`).join('')}</ul>`:!m.ok?`<div class="row"><button class="ib bd" data-a="msP" data-v="${m.id}" data-n="-10" aria-label="Diminuir">${ic('minus')}</button><button class="ib bd" data-a="msP" data-v="${m.id}" data-n="10" aria-label="Avançar">${ic('plus')}</button></div>`:''}<button class="lk" data-a="msO" data-v="${m.id}">${m.ok?'Reabrir':'Concluir meta'}</button></article>`;
+const metaC=m=>`<article class="cd0 mtc ${m.star?'st0':''}"><div class="row sp"><button class="n0" data-a="ms" data-v="${m.id}"><h2>${esc(m.n)}</h2><span class="m">${[m.star?'Prioridade':'',m.k?'Até '+fmt(m.k,{day:'numeric',month:'short',year:'numeric'}).replace(/\./g,''):''].filter(Boolean).join('. ')}</span></button><b class="pc0">${Math.round(progM(m)*100)}%</b></div>${m.rs?`<p class="vrs">${esc(m.rs)}</p>`:''}<div class="bar"><i style="width:${progM(m)*100}%"></i></div>${m.st?.length?`<ul>${m.st.map((s,i)=>`<li class="${s.d?'ok':''}"><button class="mi" data-a="msS" data-v="${m.id}" data-n="${i}" aria-pressed="${!!s.d}"><i>${ic('check')}</i><span>${esc(s.t)}</span></button></li>`).join('')}</ul>`:!m.ok?`<div class="row"><button class="ib bd" data-a="msP" data-v="${m.id}" data-n="-10" aria-label="Diminuir">${ic('minus')}</button><button class="ib bd" data-a="msP" data-v="${m.id}" data-n="10" aria-label="Avançar">${ic('plus')}</button></div>`:''}<button class="lk" data-a="msO" data-v="${m.id}">${m.ok?'Reabrir':'Concluir meta'}</button></article>`;
 function V_metas(){
  const l=metaA(),f=VD().metas.filter(m=>m.ok);
- return ban('metas','Metas','Poucas metas, passos claros.',`<button class="btn" data-a="ms">${ic('plus')}Meta</button>`)+(verM('virada')&&virOk()&&!VR().fim?`<button class="vhj" data-a="goM" data-v="virada"><span><small>Virada ${VY()}</small><b>Não sabe por onde começar?</b><span class="m">Responda em dez minutos e receba metas prontas.</span></span><em>Abrir${ic('chevron-right')}</em></button>`:'')+(HZ.map(([h,n])=>{const x=l.filter(m=>m.h===h);return x.length?`<section class="sec1"><h2 class="hx">${n}</h2><div class="mtg">${x.map(metaC).join('')}</div></section>`:''}).join('')||nada('Comece por uma meta','Divida em passos pequenos e acompanhe aqui.',`<button class="btn" data-a="ms">${ic('plus')}Primeira meta</button>`))+(mOn('financas')?metas().replace('<h2>Metas</h2>','<h2>Metas de dinheiro</h2>'):'')+(f.length?`<details class="sec"><summary class="lk">Concluídas, ${f.length}</summary><div class="mtg gap">${f.map(metaC).join('')}</div></details>`:'');
+ return ban('metas','Metas','Poucas metas, passos claros.',`<button class="btn" data-a="ms">${ic('plus')}Meta</button>`)+(verM('questionario')&&virOk()&&!VR().fim?`<button class="vhj" data-a="goM" data-v="questionario"><span><small>${VNOME}</small><b>Não sabe por onde começar?</b><span class="m">Responda às perguntas e receba metas prontas.</span></span><em>Abrir${ic('chevron-right')}</em></button>`:'')+(HZ.map(([h,n])=>{const x=l.filter(m=>m.h===h);return x.length?`<section class="sec1"><h2 class="hx">${n}</h2><div class="mtg">${x.map(metaC).join('')}</div></section>`:''}).join('')||nada('Comece por uma meta','Divida em passos pequenos e acompanhe aqui.',`<button class="btn" data-a="ms">${ic('plus')}Primeira meta</button>`))+(mOn('financas')?metas().replace('<h2>Metas</h2>','<h2>Metas de dinheiro</h2>'):'')+(f.length?`<details class="sec"><summary class="lk">Concluídas, ${f.length}</summary><div class="mtg gap">${f.map(metaC).join('')}</div></details>`:'');
 }
 
 /* ---------- Revisao: semana, mes e ano ---------- */
@@ -176,6 +177,7 @@ function V_revisao(){
  const r=rvR(),d=rvD(r),e=r.z<now()?r.z:now(),hs=live(),c=rate(hs,r.a,e),ta=T_().filter(t=>t.done&&t.done>=r.a&&t.done<=e).length,mt=VD().metas.filter(m=>m.ok&&m.ok>=r.a&&m.ok<=e).length;let dd=0;for(let k=r.a;k<=e;k=add(k,1)){const y=DY(k);if(y.grat||y.note||y.win)dd++}
  return ban('revisao','Revisão','Olhe para trás com calma. Ajuste o que vem.')+`<div class="row wrap sp"><div class="seg">${[['semana','Semana'],['mes','Mês'],['ano','Ano']].map(([k,n])=>pr('rvP',k,rvP===k,n,'')).join('')}</div><div class="row an" style="margin:0"><button class="ib" data-a="rvO" data-v="-1" aria-label="Anterior">${ic('chevron-left')}</button><h2>${esc(r.n)}</h2><button class="ib" data-a="rvO" data-v="1" ${rvO?'':'disabled'} aria-label="Próximo">${ic('chevron-right')}</button></div></div>
  <div class="nm4"><div><b>${c==null?'0%':pct(c)}</b><span class="m">dos hábitos</span></div><div><b>${ta}</b><span class="m">${ta===1?'tarefa feita':'tarefas feitas'}</span></div><div><b>${mt}</b><span class="m">${mt===1?'meta concluída':'metas concluídas'}</span></div><div><b>${dd}</b><span class="m">${dd===1?'dia no diário':'dias no diário'}</span></div></div>
+ ${rvP==='semana'&&metaA().some(m=>m.rs)?`<section class="vrv"><h2>Suas resoluções</h2><p class="m">Releia antes de começar a semana.</p>${metaA().filter(m=>m.rs).slice(0,6).map(m=>`<p class="vrs">${esc(m.rs)}</p>`).join('')}</section>`:''}
  <div class="two"><section class="g">${RQ[rvP].map((q,i)=>`<label>${q}<textarea id="rq${i}" data-i="rv2" data-v="${i}">${esc(d[i])}</textarea></label>`).join('')}<p class="m">Salvo enquanto você escreve.</p></section>
  <section><div class="row sp hx"><h2>Temporadas</h2><button class="btn o" data-a="season">${ic('plus')}Nova</button></div>${S.main.seasons.map(s=>{const d=diff(s.start,now())+1;return`<div class="ins"><div class="g" style="gap:6px"><h3>${esc(s.title)}</h3><span class="m">${d>s.days?'Concluída':d<1?'Começa em '+esc(fmt(s.start,{day:'numeric',month:'long'})):`Dia ${d} de ${s.days}`}. ${s.areas.map(a=>esc(areaN(a))).join(' e ')}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,d/s.days*100))}%"></i></div></div><button class="ib" data-a="season" data-v="${s.id}" aria-label="Editar ${esc(s.title)}">${ic('pencil')}</button></div>`}).join('')||'<p class="m">Foque até 3 áreas por 30, 60 ou 90 dias.</p>'}</section></div>`;
 }
@@ -208,7 +210,7 @@ saude:()=>{day=now();return ban('saude','Saúde','Cuidar de você também é com
 casa:()=>ban('casa','Casa','Cada cômodo no seu ritmo.')+PV.casa(),
 estudos:()=>ban('estudos','Estudos','Sessões, revisões e provas.')+PV.estudos(),
 listas:()=>{if(liV==='ler')liV='niver';return ban('listas','Listas','Aniversários e listas livres.')+PV.listas()}};
-const ALI={planner:'agenda',reflexao:'revisao',progresso:'evolucao'};
+const ALI={planner:'agenda',reflexao:'revisao',progresso:'evolucao',virada:'questionario'};
 const cartT=()=>`<div class="arr">${ordC().map(k=>{const n=CARDS.find(c=>c[0]===k)[1];return`<div data-k="${k}"><button type="button" class="alc" data-a="nada" data-v="${k}" aria-label="Mover ${n}. Use as setas para cima e para baixo">${ic('alca')}</button><button type="button" class="sw" role="switch" data-a="cdT" data-v="${k}" aria-checked="${verC(k)}"><span>${n}</span><i></i></button></div>`}).join('')}</div>`;
 const menuT=()=>MENU.map(([,n,l])=>`<h3>${n}</h3>${l.map(([k,t])=>k==='ciclo'?sw('cyOn',t):`<button type="button" class="sw" role="switch" data-a="modT" data-v="${k}" aria-checked="${verM(k)}"><span>${t}</span><i></i></button>`).join('')}`).join('');
 /* Uma vez so: leva quem ja usava para o visual novo. Os registros nao mudam. */
@@ -287,7 +289,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('keydown',e=>{const a=e.target.closest?.('.alc');if(!a||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const l=a.parentElement,b=l.parentElement;if(e.key==='ArrowUp')l.previousElementSibling?.before(l);else l.nextElementSibling?.after(l);a.focus();arrS(b)});
 
 function demoPainel(){
- demoVirada();
+ demoQuest();
  S.main.boards.forEach(b=>b.home=false);S.main.boards.unshift(fotosB());
  const t=now(),m=monday(t),y=t.slice(0,4),x=(n,h,k,st,star)=>({id:uid(),n,h,k,star:!!star,p:0,ok:'',st:st.map(([a,d])=>({t:a,d:!!d}))});
  VD().metas=[x('Voltar ao pilates','mes','',[['Escolher o estúdio',1],['Fazer a aula teste',1],['Quatro semanas seguidas']],1),x('Ler 12 livros','ano',y+'-12-31',[['Primeiro trimestre',1],['Segundo trimestre',1],['Terceiro trimestre',1],['Quarto trimestre']]),x('Viagem de férias','ano',add(t,75),[['Definir o destino',1],['Comprar passagens'],['Reservar hotel']]),x('Morar perto do mar','vida','',[['Pesquisar bairros',1],['Montar a reserva']])];
