@@ -2,6 +2,8 @@
 'use strict';
 /* Icones extras, somados em app.js */
 const ICN={
+'compass':'<path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/>',
+'mail':'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
 'pincel':'<path d="m14.6 17.9-10.7-2.9"/><path d="M18.4 2.6a2.1 2.1 0 0 1 3 3L17.4 9.6a.5.5 0 0 0 0 .7l.9 1a2.4 2.4 0 0 1 0 3.4l-.9.9a.5.5 0 0 1-.7 0L8.4 7.3a.5.5 0 0 1 0-.7l.9-.9a2.4 2.4 0 0 1 3.4 0l1 .9a.5.5 0 0 0 .7 0z"/><path d="M9 8c-1.8 2.7-4 3.5-6.6 4a.5.5 0 0 0-.3.8l7.3 8.9a1 1 0 0 0 1.2.2C12.8 20.4 16 16.8 16 15"/>',
 'carro':'<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/>',
 'porquinho':'<path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/>',
@@ -25,7 +27,7 @@ const MENU=[ // do uso diario ao eventual. O gesto de deslizar segue esta mesma 
 ['dia','Dia a dia',[['agenda','Agenda','calendar-days'],['tarefas','Tarefas','circle-check'],['habitos','Hábitos','list-checks'],['diario','Diário','notebook-pen']]],
 ['bem','Bem estar',[['saude','Saúde','heart'],['autocuidado','Autocuidado','sparkles'],['ciclo','Meu ciclo','flower-2']]],
 ['org','Organização',[['financas','Finanças','wallet'],['alimentacao','Alimentação','utensils'],['mercado','Compras','shopping-basket'],['casa','Casa','house'],['listas','Listas','list']]],
-['plano','Planejamento',[['metas','Metas','target'],['revisao','Revisão','rotate-ccw'],['evolucao','Evolução','chart-no-axes-column'],['mural','Mural dos sonhos','images']]],
+['plano','Planejamento',[['virada','Virada','compass'],['metas','Metas','target'],['revisao','Revisão','rotate-ccw'],['evolucao','Evolução','chart-no-axes-column'],['mural','Mural dos sonhos','images']]],
 ['des','Desenvolvimento',[['estudos','Estudos','graduation-cap'],['leitura','Leitura','book-open']]]];
 const ITENS=MENU.flatMap(g=>g[2]);
 const verM=k=>k==='ciclo'?P().cyOn:P().mods[k]!==false;
@@ -136,6 +138,7 @@ function V_hoje(){
  const col=l=>`<div class="cl0">${ordC().filter(k=>l.includes(k)&&verC(k)).map(k=>C[k]()).join('')}</div>`;
  return`${topo(`<button class="fdb" data-a="fdM" aria-label="Personalizar o topo">${ic('pincel')}</button>`)}
  <header class="oi"><div><p class="m">${esc(cap(fmt(td,{weekday:'long',day:'numeric',month:'long'})))}</p><h1>${hi0()}, <em>${esc(P().name)}</em></h1></div><p class="m">${[R>1?`${R} dias seguidos`:'',bl.length?`${bl.length} ${bl.length>1?'contas vencem':'conta vence'} em breve`:''].filter(Boolean).join('. ')}</p></header>
+ ${virH()}
  <style>@media(max-width:700px){${ordC().map((k,i)=>`[data-c0=${k}]{order:${i}}`).join('')}}</style><div class="dash">${col(['relogio','agenda','tarefas'])}${col(['seguir','rotina','semana','quadro'])}${col(['diario','agua','metas','dinheiro','ciclo'])}</div>`;
 }
 function tique(){
@@ -157,7 +160,7 @@ const HZ=[['mes','Este mês'],['ano','Este ano'],['vida','Longo prazo']];
 const metaC=m=>`<article class="cd0 mtc ${m.star?'st0':''}"><div class="row sp"><button class="n0" data-a="ms" data-v="${m.id}"><h2>${esc(m.n)}</h2><span class="m">${[m.star?'Prioridade':'',m.k?'Até '+fmt(m.k,{day:'numeric',month:'short',year:'numeric'}).replace(/\./g,''):''].filter(Boolean).join('. ')}</span></button><b class="pc0">${Math.round(progM(m)*100)}%</b></div><div class="bar"><i style="width:${progM(m)*100}%"></i></div>${m.st?.length?`<ul>${m.st.map((s,i)=>`<li class="${s.d?'ok':''}"><button class="mi" data-a="msS" data-v="${m.id}" data-n="${i}" aria-pressed="${!!s.d}"><i>${ic('check')}</i><span>${esc(s.t)}</span></button></li>`).join('')}</ul>`:!m.ok?`<div class="row"><button class="ib bd" data-a="msP" data-v="${m.id}" data-n="-10" aria-label="Diminuir">${ic('minus')}</button><button class="ib bd" data-a="msP" data-v="${m.id}" data-n="10" aria-label="Avançar">${ic('plus')}</button></div>`:''}<button class="lk" data-a="msO" data-v="${m.id}">${m.ok?'Reabrir':'Concluir meta'}</button></article>`;
 function V_metas(){
  const l=metaA(),f=VD().metas.filter(m=>m.ok);
- return ban('metas','Metas','Poucas metas, passos claros.',`<button class="btn" data-a="ms">${ic('plus')}Meta</button>`)+(HZ.map(([h,n])=>{const x=l.filter(m=>m.h===h);return x.length?`<section class="sec1"><h2 class="hx">${n}</h2><div class="mtg">${x.map(metaC).join('')}</div></section>`:''}).join('')||nada('Comece por uma meta','Divida em passos pequenos e acompanhe aqui.',`<button class="btn" data-a="ms">${ic('plus')}Primeira meta</button>`))+(mOn('financas')?metas().replace('<h2>Metas</h2>','<h2>Metas de dinheiro</h2>'):'')+(f.length?`<details class="sec"><summary class="lk">Concluídas, ${f.length}</summary><div class="mtg gap">${f.map(metaC).join('')}</div></details>`:'');
+ return ban('metas','Metas','Poucas metas, passos claros.',`<button class="btn" data-a="ms">${ic('plus')}Meta</button>`)+(verM('virada')&&virOk()&&!VR().fim?`<button class="vhj" data-a="goM" data-v="virada"><span><small>Virada ${VY()}</small><b>Não sabe por onde começar?</b><span class="m">Responda em dez minutos e receba metas prontas.</span></span><em>Abrir${ic('chevron-right')}</em></button>`:'')+(HZ.map(([h,n])=>{const x=l.filter(m=>m.h===h);return x.length?`<section class="sec1"><h2 class="hx">${n}</h2><div class="mtg">${x.map(metaC).join('')}</div></section>`:''}).join('')||nada('Comece por uma meta','Divida em passos pequenos e acompanhe aqui.',`<button class="btn" data-a="ms">${ic('plus')}Primeira meta</button>`))+(mOn('financas')?metas().replace('<h2>Metas</h2>','<h2>Metas de dinheiro</h2>'):'')+(f.length?`<details class="sec"><summary class="lk">Concluídas, ${f.length}</summary><div class="mtg gap">${f.map(metaC).join('')}</div></details>`:'');
 }
 
 /* ---------- Revisao: semana, mes e ano ---------- */
@@ -284,6 +287,7 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('keydown',e=>{const a=e.target.closest?.('.alc');if(!a||!/^Arrow(Up|Down)$/.test(e.key))return;e.preventDefault();const l=a.parentElement,b=l.parentElement;if(e.key==='ArrowUp')l.previousElementSibling?.before(l);else l.nextElementSibling?.after(l);a.focus();arrS(b)});
 
 function demoPainel(){
+ demoVirada();
  S.main.boards.forEach(b=>b.home=false);S.main.boards.unshift(fotosB());
  const t=now(),m=monday(t),y=t.slice(0,4),x=(n,h,k,st,star)=>({id:uid(),n,h,k,star:!!star,p:0,ok:'',st:st.map(([a,d])=>({t:a,d:!!d}))});
  VD().metas=[x('Voltar ao pilates','mes','',[['Escolher o estúdio',1],['Fazer a aula teste',1],['Quatro semanas seguidas']],1),x('Ler 12 livros','ano',y+'-12-31',[['Primeiro trimestre',1],['Segundo trimestre',1],['Terceiro trimestre',1],['Quarto trimestre']]),x('Viagem de férias','ano',add(t,75),[['Definir o destino',1],['Comprar passagens'],['Reservar hotel']]),x('Morar perto do mar','vida','',[['Pesquisar bairros',1],['Montar a reserva']])];
