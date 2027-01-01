@@ -131,7 +131,8 @@ function V_hoje(){
  agua:()=>aguaC(),
  quadro:()=>P().wallHome?cd('quadro','Mural dos sonhos','','mural',q?.cv?`<button class="cvP" data-a="goM" data-v="mural" aria-label="Abrir o mural">${cvView(q,false)}</button>`:q&&!q.items.every(i=>i.s.startsWith('art:'))?`<button class="mz m${Math.min(6,q.items.length)}" data-a="goM" data-v="mural" aria-label="Abrir o mural">${q.items.slice(0,6).map(i=>img(i.s,i.c)).join('')}</button>`:`<button class="mz m6" data-a="goM" data-v="mural" aria-label="Montar meu mural">${[['aviao','50% 50%'],['praia','50% 60%'],['banho','50% 70%'],['panqueca','50% 60%'],['hotel','50% 60%'],['estudo','50% 60%']].map(([f,p])=>`<img src="fotos/${f}.webp" style="object-position:${p}" alt="" loading="lazy">`).join('')}</button>`,'lar'):'',
  diario:()=>verM('diario')?cd('diario','Diário','','diario',humor()):'',
- fe:()=>verM('fe')?cartaoFe():'',
+ fe:()=>verM('fe')?cartaoVerso():'',
+ grat:()=>verM('fe')?cartaoGrat():'',
  metas:()=>verM('metas')?cd('metas','Metas','','metas',ms.length?`<ul class="mt0">${ms.slice(0,3).map(m=>`<li><button data-a="goM" data-v="metas"><span>${m.star?ic('star'):''}${esc(m.n)}</span><b>${Math.round(progM(m)*100)}%</b><i class="bar"><i style="width:${progM(m)*100}%"></i></i></button></li>`).join('')}</ul>`:vazio('O que você quer viver neste ano?','ms','','Primeira meta')):'',
  dinheiro:()=>finCard()?`<div data-c0="dinheiro">${finCard()}</div>`:'',
  ciclo:()=>cycCard()?`<div class="cd0" data-c0="ciclo">${cycCard()}</div>`:''};
@@ -139,7 +140,7 @@ function V_hoje(){
  return`${topo(`<button class="fdb" data-a="fdM" aria-label="Personalizar o topo">${ic('pincel')}</button>`)}
  <header class="oi"><div><p class="m">${esc(cap(fmt(td,{weekday:'long',day:'numeric',month:'long'})))}</p><h1>${hi0()}, <em>${esc(P().name)}</em></h1></div><p class="m">${[R>1?`${R} dias seguidos`:'',bl.length?`${bl.length} ${bl.length>1?'contas vencem':'conta vence'} em breve`:''].filter(Boolean).join('. ')}</p></header>
  ${virH()}
- <style>@media(max-width:700px){${ordC().map((k,i)=>`[data-c0=${k}]{order:${i}}`).join('')}}</style><div class="dash">${col(['relogio','agenda','tarefas'])}${col(['seguir','rotina','semana','quadro'])}${col(['fe','diario','agua','metas','dinheiro','ciclo'])}</div>`;
+ <style>@media(max-width:700px){${ordC().map((k,i)=>`[data-c0=${k}]{order:${i}}`).join('')}}</style><div class="dash">${col(['relogio','agenda','tarefas'])}${col(['fe','seguir','grat','rotina','semana','quadro'])}${col(['diario','agua','metas','dinheiro','ciclo'])}</div>`;
 }
 function tique(){
  if(view!=='hoje'||document.hidden)return;const d=new Date(),h=$('#ckH'),m=$('#ckM'),q=$('#nxq');

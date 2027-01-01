@@ -438,7 +438,7 @@ let bak=null,hotD=false;
 function startDemo(){
  if(ready&&!demo){for(const k in pend){clearTimeout(pend[k]);push(k)}bak=S}
  demo=true;S=newS();const m=S.main,t=now();let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
- Object.assign(m.prefs,{name:'Sofia',look:3});
+ Object.assign(m.prefs,{name:'Julia',look:3});
  const pk=[['pele',0,.92],['pele',1,.8],['pele',2,.86],['corpo',0,.55],['corpo',2,.6],['agua',0,.74],['agua',1,.62],['sono',0,.5],['sono',1,.9],['mente',0,.58],['casa',0,.88],['foco',0,.24]];
  m.habits=pk.map(([a,i])=>({...newHabit(PRE[a][i],a),start:add(t,-170)}));m.areas.forEach(a=>a.on=pk.some(p=>p[0]===a.id));
  for(let i=170;i>=0;i--){const k=add(t,-i),mo=mon(k),l=mo.logs[k]={},up=.72+.28*(1-i/170)+(rnd()-.5)*.35;if(i&&rnd()<.03){mo.days[k]={mode:'pausa'};continue}

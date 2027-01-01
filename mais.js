@@ -23,14 +23,29 @@ function humMapa(){
 
 /* ---------- Vida com Deus ---------- */
 const doDia=l=>l[((diff('2026-01-01',day)%l.length)+l.length)%l.length];
-const FRASES=()=>Object.values(MUL).filter(m=>m[3]);
 const pedidos=()=>VD().pedidos??=[];
-function palavraDia(){const[r,t]=doDia(VERSOS),[n,,,f]=doDia(FRASES());
- return`<blockquote class="vbb">${esc(t)}<cite><a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(r.replace('.',':'))}&version=NVI-PT" target="_blank" rel="noopener">${esc(r)}, NVI</a>, © Biblica</cite></blockquote><blockquote class="vbb">${esc(f)}<cite>${esc(n)}</cite></blockquote>`}
+/* Verso do dia (NVI) do BibleGateway. O script de fora roda isolado num iframe, sem acesso aos dados. */
+const VK='md:verso';let vodOk=null,vodT=0;
+const vodLe=()=>{try{const v=JSON.parse(localStorage.getItem(VK));if(v?.dia===now())return v}catch{}return vodOk?.dia===now()?vodOk:null};
+function vodBusca(){
+ if(vodLe()||Date.now()-vodT<6e4)return;vodT=Date.now();
+ const f=document.createElement('iframe');f.hidden=true;f.sandbox='allow-scripts';
+ f.srcdoc='<script>function cb(d){parent.postMessage({vod:d.votd},"*")}<\/script><script src="https://www.biblegateway.com/votd/get/?format=json&version=NVI-PT&callback=cb&d='+now()+'"><\/script>';
+ const ouvir=e=>{if(e.source!==f.contentWindow)return;const v=e.data?.vod;if(!v?.rawtext||!v.display_ref)return;
+  const limpa=t=>{const x=document.createElement('textarea');x.innerHTML=String(t);return x.value.replace(/^["“]|["”]$/g,'').trim()};
+  vodOk={dia:now(),r:limpa(v.display_ref),t:limpa(v.rawtext)};
+  /* de madrugada o site ainda pode mandar o verso de ontem: nao guarda */
+  if(+v.day===+now().slice(8))try{localStorage.setItem(VK,JSON.stringify(vodOk))}catch{}
+  removeEventListener('message',ouvir);f.remove();soft()};
+ addEventListener('message',ouvir);setTimeout(()=>{removeEventListener('message',ouvir);f.remove()},15000);document.body.append(f);
+}
+function palavraDia(){const v=vodLe();if(!v)setTimeout(vodBusca,0);const[r,t]=v?[v.r,v.t]:doDia(VERSOS);
+ return`<blockquote class="vbb">${esc(t)}<cite><a href="https://www.biblegateway.com/passage/?search=${encodeURIComponent(r.replace('.',':'))}&version=NVI-PT" target="_blank" rel="noopener">${esc(r)}, NVI</a>, © Biblica</cite></blockquote>`}
 const campoD=(id,k,l,p)=>`<label>${l}<textarea id="${id}" data-i="dj" data-v="${k}" rows="2" placeholder="${p}">${esc(DY(day)[k])}</textarea></label>`;
 const pedL=l=>l.map(p=>`<div class="hb"><button class="ck" data-a="pdC" data-v="${p.id}" aria-pressed="${!!p.ok}" aria-label="Respondido: ${esc(p.t)}"><i>${ic('check')}</i></button><div class="n"><b>${esc(p.t)}</b><span class="m">${p.ok?'Respondido em '+esc(fmt(p.ok,{day:'numeric',month:'short'})):'Orando desde '+esc(fmt(p.d,{day:'numeric',month:'short'}))}</span></div><button class="ib" data-a="pdX" data-v="${p.id}" aria-label="Excluir pedido">${ic('x')}</button></div>`).join('');
 const pedF=()=>`<form id="pdF" class="qa"><input id="pdI" data-i="none" maxlength="140" aria-label="Novo pedido de oração" placeholder="Novo pedido de oração"><button class="btn" aria-label="Adicionar pedido">${ic('plus')}</button></form>`;
-function cartaoFe(){return cd('fe','Vida com Deus','','fe',`${palavraDia()}${campoD('feg0','grat','Gratidão de hoje','Uma linha já basta')}${campoD('fev0','verso','Versículo que lembrei hoje','Referência ou o trecho')}`)}
+const cartaoVerso=()=>`<section class="cd0" data-c0="fe" aria-label="Versículo do dia">${palavraDia()}</section>`;
+function cartaoGrat(){return cd('grat','Gratidão e pedidos','','fe',`${campoD('fev0','verso','Versículo que lembrei hoje','Referência ou o trecho')}${campoD('feg0','grat','Gratidão de hoje','Uma linha já basta')}${pedF()}${pedL(pedidos().filter(p=>!p.ok).slice(0,3))}`)}
 function V_fe(){
  day=now();const ab=pedidos().filter(p=>!p.ok),re=pedidos().filter(p=>p.ok);
  const hist=[];for(let i=1;i<=90&&hist.length<12;i++){const k=add(day,-i),d=DY(k);if(d.grat||d.verso||d.ensino)hist.push([k,d])}
@@ -181,7 +196,7 @@ function vAnalise(r){
 
 /* ---------- Registro no app ---------- */
 MENU[0][2].push(['fe','Vida com Deus','book-heart']);ITENS.push(MENU[0][2].at(-1));
-CARDS.splice(1,0,['fe','Vida com Deus']);
+CARDS.splice(1,0,['fe','Versículo']);CARDS.splice(3,0,['grat','Gratidão e pedidos']);
 VN.fe=V_fe;
 const alimV=VN.alimentacao;
 VN.alimentacao=()=>{const h=alimV(),i=h.indexOf('<div class="row wrap sp">');return h.slice(0,i)+pratoH()+'<h2 class="hx sec">Cardápio da semana</h2>'+h.slice(i)};
