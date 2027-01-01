@@ -39,6 +39,10 @@ O endereço será `https://esln99.github.io/planner/`.
 | `canvas.js` | Mural livre e exportação em PNG e PDF |
 | `resumo.js` | Resumo do dia e imagem para o Instagram |
 | `crescer.js` | Rituais por fase, Google Agenda e retrospectiva |
+| `mais.js`, `mais.css` | Humor, vida com Deus, macros, cartões, dívidas e análise |
+| `versiculos.js` | Bíblia Livre, CC BY 3.0 BR |
+| `taco.json` | Tabela TACO (NEPA, Unicamp) |
+| `lib/` | ZXing, leitor de código de barras |
 | `app.js` | Estado, telas, salvamento e ações |
 | `supabase/migrations` | Tabelas do Planner com RLS, ainda sem uso no app |
 

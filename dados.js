@@ -35,7 +35,7 @@ casa:[h('Arrumar a cama','bool','manha',{kw:['cama']}),h('Reset de 10 minutos','
 foco:[h('Leitura','num','noite',{target:20,unit:'min',step:5,kw:['leitura','li ','lendo']}),h('Bloco de foco','num','tarde',{target:2,unit:'blocos',step:1,kw:['foco','estudei']}),h('Praticar idioma','num','livre',{target:15,unit:'min',step:5,freq:wk(3),kw:['idioma','ingles','espanhol','frances']})],
 social:[h('Tempo com quem amo','bool','livre',{freq:wk(2),kw:['amiga','familia','amigos']}),h('Registrar gastos','bool','noite',{kw:['gastos']}),h('Dia sem compra por impulso','avoid','livre',{kw:['impulso','nao comprei']})]};
 const PACK=[['Skincare Básico','pele',[0,1,2]],['Rotina Noturna Leve','sono',[0,3,1]],['Hidratação','agua',[0,1]],['Corpo em Movimento','corpo',[0,1,2]],['Casa em Calma','casa',[0,1,2]],['Mente Leve','mente',[0,1,2]],['Vida com Deus','fe',[0,1]]];
-const NIV={mood:['Humor',['Difícil','Baixo','Ok','Bom','Ótimo']],energy:['Energia',['Muito baixa','Baixa','Média','Boa','Alta']],skin:['Pele',['Sensível','Irritada','Normal','Boa','Radiante']],sleep:['Sono',['Péssimo','Ruim','Ok','Bom','Ótimo']]};
+const NIV={mood:['Humor',['Muito pesado','Pesado','Neutro','Leve','Muito leve']],energy:['Energia',['Muito baixa','Baixa','Média','Boa','Alta']],skin:['Pele',['Sensível','Irritada','Normal','Boa','Radiante']],sleep:['Sono',['Péssimo','Ruim','Ok','Bom','Ótimo']]};
 const QST=['Como me senti nesta semana?','O que funcionou bem?','O que quero simplificar?','Do que me orgulho?'];
 
 const mix=(a,b,t)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};

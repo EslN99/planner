@@ -182,10 +182,10 @@ const due=(h,k)=>{const f=h.freq||{};return f.t==='days'?(f.days||[]).includes(d
 const isDone=(h,v)=>h.type==='num'?v>=h.target:v>=1;
 const freqT=h=>{const f=h.freq||{};return f.t==='week'?`${f.n}x por semana`:f.t==='days'?(f.days||[]).map(d=>WN[d].slice(0,3)).join(', '):f.t==='interval'?`A cada ${f.n} dias`:f.t==='fase'?FS[f.f]:'Todo dia'};
 const weekDone=(h,k)=>{let n=0,m=monday(k);for(let i=0;i<7;i++)if(LG(add(m,i))[h.id]?.d)n++;return n};
-const dayList=k=>live().filter(h=>h.status!=='paused'&&(onDay(h,k)||k<h.start)&&(due(h,k)||h.freq.t==='week'||LG(k)[h.id]));
+const dayList=k=>live().filter(h=>!eAgua(h)&&h.status!=='paused'&&(onDay(h,k)||k<h.start)&&(due(h,k)||h.freq.t==='week'||LG(k)[h.id]));
 function dayStat(k){
  const y=DY(k),l=LG(k);let t=0,d=0;
- for(const h of S.main.habits){if(!areaOn(h.area))continue;const ok=!!l[h.id]?.d;if(ok){t++;d++;continue}
+ for(const h of S.main.habits){if(!areaOn(h.area)||eAgua(h))continue;const ok=!!l[h.id]?.d;if(ok){t++;d++;continue}
   if(!onDay(h,k)||h.status==='archived'&&!h.end||h.freq.t==='week'||!due(h,k)||(y.mode==='leve'&&!h.anchor))continue;t++}
  return{t,d,p:t?d/t:0,rest:y.mode==='pausa'};
 }
@@ -266,8 +266,7 @@ habitos(){
  <div class="cols"><section><div class="row wrap sp gap"><div class="seg">${pr('group','time',P().group!=='area','Momento','')}${pr('group','area',P().group==='area','Área','')}</div><div class="scroll">${[['todos','Todos'],['pend','Pendentes'],['anc','Âncoras']].map(([k,n])=>pr('filter',k,filter===k,n)).join('')}</div></div>
  ${y.mode==='pausa'?`<div class="none"><h2>Dia de pausa</h2><p class="m">Sua consistência não muda. Descanse.</p><button class="btn o" data-a="mode" data-v="">Voltar ao dia normal</button></div>`:gs.filter(g=>g[3].length).map(([,n,i,hs])=>`<div class="grp"><h2>${ic(i)}${esc(n)}<small>${hs.filter(h=>LG(day)[h.id]?.d).length} de ${hs.length}</small></h2><div class="hs">${hs.map(hRow).join('')}</div></div>`).join('')||`<div class="none"><h2>${filter==='pend'&&live().length?'Nada pendente':'Nenhum hábito aqui'}</h2><button class="btn o" data-a="go" data-v="rituais">Ver hábitos</button></div>`}
  <div class="row wrap gap">${pr('mode','leve',y.mode==='leve',ic('feather')+'Dia leve')}${pr('mode','pausa',y.mode==='pausa',ic('leaf')+'Dia de pausa')}<button class="lk" data-a="go" data-v="rituais">Editar hábitos</button></div>${P().cyOn&&flw(y)>=2&&!y.mode?'<p class="m">Pouca energia? O dia leve mostra só as âncoras.</p>':''}</section>
- <aside class="side"> ${aguaC()}
- <section class="card g"><h2>Como você está</h2><div>${Object.keys(NIV).map(lvRow).join('')}</div><button class="lk" data-a="go" data-v="diario">${ic('notebook-pen')}Escrever no diário</button></section>
+ <aside class="side">
  ${se?`<section class="g"><h2>${esc(se.title)}</h2><div class="bar"><i style="width:${(diff(se.start,td)+1)/se.days*100}%"></i></div><p class="m">Dia ${diff(se.start,td)+1} de ${se.days}. Foco em ${se.areas.map(a=>esc(areaN(a))).join(' e ')}.</p></section>`:''}
  ${faseCard()}
  ${insCard()}
